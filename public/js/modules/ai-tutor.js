@@ -143,12 +143,12 @@ window.QAiTutor = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>🤖 QChinese AI Tutor – Gia Sư Tiếng Trung Thông Minh</h2>
-          <p>Giải thích từ vựng sâu, sửa câu tiếng Trung, luyện hội thoại 10 tình huống, luyện phát âm, giải thích ngữ pháp và tự tạo bài tập từ lỗi thực tế của bạn.</p>
+          <h2>QChinese AI Tutor</h2>
+          <p>Giải thích từ vựng sâu, sửa câu tiếng Trung, luyện hội thoại 10 tình huống, luyện phát âm, ngữ pháp và bài tập cá nhân hóa.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="badge ${health.aiConfigured ? "badge-jade" : "badge-blue"}">
-            ${health.aiConfigured ? `⚡ AI Live: ${QCore.escapeHtml(health.aiProvider)}` : "🧠 Chế độ Sư phạm Tích hợp (cấu hình GEMINI_API_KEY để bật LLM)"}
+            ${health.aiConfigured ? `AI Live: ${QCore.escapeHtml(health.aiProvider)}` : "Động cơ Sư phạm Tích hợp"}
           </span>
           <select class="select-field" id="ait-hsk-sel" style="width:auto;padding:6px 10px;font-size:13px;">
             ${[1, 2, 3, 4, 5, 6].map((lv) => `<option value="${lv}" ${selectedHsk === lv ? "selected" : ""}>Trình độ: HSK ${lv}</option>`).join("")}
@@ -157,12 +157,12 @@ window.QAiTutor = (function () {
       </div>
 
       <div class="tabs-bar" style="margin-bottom:20px;flex-wrap:wrap;">
-        <button class="tab-pill ${activeTab === "explain_word" ? "active" : ""}" data-aitab="explain_word">1. 📖 Giải thích từ vựng</button>
-        <button class="tab-pill ${activeTab === "fix_sentence" ? "active" : ""}" data-aitab="fix_sentence">2. ✍️ Sửa câu tiếng Trung</button>
-        <button class="tab-pill ${activeTab === "conversation" ? "active" : ""}" data-aitab="conversation">3. 💬 Hội thoại 10 tình huống</button>
-        <button class="tab-pill ${activeTab === "pronunciation" ? "active" : ""}" data-aitab="pronunciation">4. 🎙️ Luyện phát âm</button>
-        <button class="tab-pill ${activeTab === "explain_grammar" ? "active" : ""}" data-aitab="explain_grammar">5. 🧩 Giải thích ngữ pháp</button>
-        <button class="tab-pill ${activeTab === "personalized" ? "active" : ""}" data-aitab="personalized">6. 🎯 Bài tập cá nhân hóa</button>
+        <button class="tab-pill ${activeTab === "explain_word" ? "active" : ""}" data-aitab="explain_word">1. Giải thích từ vựng</button>
+        <button class="tab-pill ${activeTab === "fix_sentence" ? "active" : ""}" data-aitab="fix_sentence">2. Sửa câu tiếng Trung</button>
+        <button class="tab-pill ${activeTab === "conversation" ? "active" : ""}" data-aitab="conversation">3. Hội thoại 10 tình huống</button>
+        <button class="tab-pill ${activeTab === "pronunciation" ? "active" : ""}" data-aitab="pronunciation">4. Luyện phát âm</button>
+        <button class="tab-pill ${activeTab === "explain_grammar" ? "active" : ""}" data-aitab="explain_grammar">5. Giải thích ngữ pháp</button>
+        <button class="tab-pill ${activeTab === "personalized" ? "active" : ""}" data-aitab="personalized">6. Bài tập cá nhân hóa</button>
       </div>
 
       <div id="ai-tutor-stage"></div>

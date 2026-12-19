@@ -23,8 +23,8 @@ window.QVocabTutor = (function () {
   let showManifestInfo = false;
 
   const MODES = [
-    { id: "list", label: "📚 Kho từ vựng" },
-    { id: "flashcard", label: "🃏 Flashcard SRS" },
+    { id: "list", label: "Kho từ vựng" },
+    { id: "flashcard", label: "Flashcard SRS" },
     { id: "quiz_h2m", label: "1. Chữ Hán → Nghĩa" },
     { id: "quiz_m2h", label: "2. Nghĩa → Chữ Hán" },
     { id: "audio_pick", label: "3. Nghe → Chọn từ" },
@@ -117,9 +117,19 @@ window.QVocabTutor = (function () {
     if (!isLoading) {
       isLoading = true;
       container.innerHTML = `
-        <div class="card" style="text-align:center;padding:42px;">
-          <div style="font-size:28px;margin-bottom:8px;">📚</div>
-          <strong>Đang tải kho từ vựng HSK xác thực...</strong>
+        <div class="page-header">
+          <div>
+            <h2>Kho Từ Vựng HSK · Flashcard &amp; SRS</h2>
+            <p>Đang tải kho từ vựng HSK xác thực...</p>
+          </div>
+        </div>
+        <div class="card" style="padding:24px;">
+          <div class="skeleton" style="height:38px;margin-bottom:14px;"></div>
+          <div class="grid-3">
+            <div class="skeleton" style="height:120px;"></div>
+            <div class="skeleton" style="height:120px;"></div>
+            <div class="skeleton" style="height:120px;"></div>
+          </div>
         </div>
       `;
       await ensureLoaded();
@@ -145,36 +155,39 @@ window.QVocabTutor = (function () {
       ? ["1", "2", "3", "4", "5", "6", "7", "all"]
       : ["1", "2", "3", "4", "5", "6", "all"];
 
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>📚 Kho Từ Vựng Thông Minh HSK 1–6 ${version === "hsk3" ? "& 7–9" : ""} · Flashcard & SRS</h2>
+          <h2>Kho Từ Vựng HSK 1–6 ${version === "hsk3" ? "&amp; 7–9" : ""} · Flashcard &amp; SRS</h2>
           <p>${vInfo ? QCore.escapeHtml(vInfo.note) : "Dữ liệu HSK chuẩn hóa kèm Pinyin, Hán Việt, âm thanh Putonghua và lặp lại ngắt quãng SM-2."}</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-primary btn-sm" id="voc-new-card">➕ Tạo Flashcard mới</button>
-          <button class="btn btn-soft btn-sm" id="voc-start-12step">👩‍🏫 Học 12 bước AI</button>
-          <button class="btn btn-outline btn-sm" id="voc-toggle-info">ℹ️ Nguồn & Thống kê HSK</button>
+          <button class="btn btn-primary btn-sm" id="voc-new-card">${ic("plus", 14)} Tạo Flashcard mới</button>
+          <button class="btn btn-soft btn-sm" id="voc-start-12step">${ic("sparkle", 14)} Học 12 bước AI</button>
+          <button class="btn btn-outline btn-sm" id="voc-toggle-info">${ic("info", 14)} Nguồn &amp; Thống kê</button>
         </div>
       </div>
 
-      <!-- Version Switcher & Real Stats Banner -->
-      <div class="card" style="padding:14px 16px;margin-bottom:14px;">
+      <!-- Version Switcher & Real Stats Bar -->
+      <div class="card" style="padding:14px 18px;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <strong style="font-size:13px;color:var(--text-muted);">Phiên bản HSK:</strong>
-            <button class="btn ${version === "hsk2" ? "btn-primary" : "btn-outline"} btn-sm" data-vver="hsk2">
-              HSK 2.0 (${manifest && manifest.versions.hsk2 ? manifest.versions.hsk2.total.toLocaleString("vi-VN") : "4.991"} từ · 6 cấp)
-            </button>
-            <button class="btn ${version === "hsk3" ? "btn-primary" : "btn-outline"} btn-sm" data-vver="hsk3">
-              HSK 3.0 (${manifest && manifest.versions.hsk3 ? manifest.versions.hsk3.total.toLocaleString("vi-VN") : "10.969"} từ · 9 cấp)
-            </button>
+            <span style="font-size:12.5px;font-weight:600;color:var(--text-muted);">Chuẩn HSK:</span>
+            <div class="tabs-bar" style="padding:3px;">
+              <button class="tab-pill ${version === "hsk2" ? "active" : ""}" style="padding:5px 12px;font-size:12.5px;" data-vver="hsk2">
+                HSK 2.0 (${manifest && manifest.versions.hsk2 ? manifest.versions.hsk2.total.toLocaleString("vi-VN") : "4.991"} từ)
+              </button>
+              <button class="tab-pill ${version === "hsk3" ? "active" : ""}" style="padding:5px 12px;font-size:12.5px;" data-vver="hsk3">
+                HSK 3.0 (${manifest && manifest.versions.hsk3 ? manifest.versions.hsk3.total.toLocaleString("vi-VN") : "10.969"} từ)
+              </button>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;">
-            <span class="badge badge-jade">Đã thuộc: ${masteredCount}</span>
-            <span class="badge badge-amber">Đến hạn ôn: ${dueCount}</span>
-            <span class="badge badge-red">Hay quên: ${lapseCount}</span>
-            <span class="badge badge-blue">Yêu thích: ${favCount}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-jade mono-num">Đã thuộc: ${masteredCount}</span>
+            <span class="badge badge-amber mono-num">Đến hạn ôn: ${dueCount}</span>
+            <span class="badge badge-red mono-num">Hay quên: ${lapseCount}</span>
+            <span class="badge badge-blue mono-num">Yêu thích: ${favCount}</span>
           </div>
         </div>
 
@@ -182,39 +195,39 @@ window.QVocabTutor = (function () {
       </div>
 
       <!-- Multi-Level Filter & Instant Search Bar -->
-      <div class="card" style="padding:16px;margin-bottom:16px;">
-        <div style="display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
-          <input class="input-field" id="voc-search-inp" value="${QCore.escapeHtml(searchQuery)}" placeholder="🔍 Tìm Chữ Hán, Pinyin (vd: xihuan, ni3), Việt, Anh, Hán Việt..." />
+      <div class="card" style="padding:16px 18px;margin-bottom:18px;">
+        <div class="filter-grid-4" style="display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(150px,1fr));gap:10px;margin-bottom:12px;">
+          <input class="input-field" id="voc-search-inp" value="${QCore.escapeHtml(searchQuery)}" placeholder="Tìm Chữ Hán, Pinyin (vd: xihuan, ni3), nghĩa Việt, Anh, Hán Việt..." />
           <select class="select-field" id="voc-topic-sel">
-            <option value="all">🌐 Tất cả chủ đề (${topics.length})</option>
-            ${topics.map((t) => `<option value="${t.id}" ${filterTopic === t.id ? "selected" : ""}>${QVocabStore.TOPIC_ICON_MAP[t.id] || "📌"} ${QCore.escapeHtml(t.label)}</option>`).join("")}
+            <option value="all">Tất cả chủ đề (${topics.length})</option>
+            ${topics.map((t) => `<option value="${t.id}" ${filterTopic === t.id ? "selected" : ""}>${QCore.escapeHtml(t.label)}</option>`).join("")}
           </select>
           <select class="select-field" id="voc-pos-sel">
-            <option value="all">🏷️ Tất cả từ loại</option>
+            <option value="all">Tất cả từ loại</option>
             ${posList.map((p) => `<option value="${p.id}" ${filterPos === p.id ? "selected" : ""}>${QCore.escapeHtml(p.label)}</option>`).join("")}
           </select>
           <select class="select-field" id="voc-status-sel">
-            <option value="all" ${filterStatus === "all" ? "selected" : ""}>📊 Mọi trạng thái</option>
-            <option value="new" ${filterStatus === "new" ? "selected" : ""}>🆕 Từ chưa học</option>
-            <option value="learning" ${filterStatus === "learning" ? "selected" : ""}>📖 Đang học</option>
-            <option value="due" ${filterStatus === "due" ? "selected" : ""}>⏰ Đến hạn ôn SRS</option>
-            <option value="mastered" ${filterStatus === "mastered" ? "selected" : ""}>✅ Đã thuộc</option>
-            <option value="lapses" ${filterStatus === "lapses" ? "selected" : ""}>⚠️ Thường xuyên quên</option>
-            <option value="favorite" ${filterStatus === "favorite" ? "selected" : ""}>⭐ Danh sách yêu thích</option>
+            <option value="all" ${filterStatus === "all" ? "selected" : ""}>Mọi trạng thái</option>
+            <option value="new" ${filterStatus === "new" ? "selected" : ""}>Từ chưa học</option>
+            <option value="learning" ${filterStatus === "learning" ? "selected" : ""}>Đang học</option>
+            <option value="due" ${filterStatus === "due" ? "selected" : ""}>Đến hạn ôn SRS</option>
+            <option value="mastered" ${filterStatus === "mastered" ? "selected" : ""}>Đã thuộc</option>
+            <option value="lapses" ${filterStatus === "lapses" ? "selected" : ""}>Thường xuyên quên</option>
+            <option value="favorite" ${filterStatus === "favorite" ? "selected" : ""}>Danh sách yêu thích</option>
           </select>
         </div>
 
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <strong style="font-size:13px;color:var(--text-muted);margin-right:4px;">Cấp độ:</strong>
+            <span style="font-size:12.5px;font-weight:600;color:var(--text-muted);margin-right:2px;">Cấp độ:</span>
             ${levelButtons.map((lv) => {
               const cnt = vInfo && vInfo.levels && vInfo.levels[lv] ? vInfo.levels[lv].count : null;
               const lbl = lv === "all" ? `Tất cả (${vInfo ? vInfo.total : ""})` : lv === "7" ? `HSK 7–9 (${cnt || ""})` : `HSK ${lv}${cnt ? ` (${cnt})` : ""}`;
-              return `<button class="btn ${String(filterHsk) === lv ? "btn-primary" : "btn-outline"} btn-sm" data-vhsk="${lv}">${lbl}</button>`;
+              return `<button class="btn ${String(filterHsk) === lv ? "btn-primary" : "btn-outline"} btn-sm mono-num" data-vhsk="${lv}">${lbl}</button>`;
             }).join("")}
           </div>
-          <div style="font-size:13px;color:var(--text-secondary);">
-            Đang hiển thị: <strong>${list.length.toLocaleString("vi-VN")}</strong> từ khớp bộ lọc
+          <div style="font-size:12.5px;color:var(--text-secondary);" class="mono-num">
+            Hiển thị <strong>${list.length.toLocaleString("vi-VN")}</strong> từ
           </div>
         </div>
 

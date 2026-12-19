@@ -34,6 +34,36 @@ HSK3_LEVELS = [
 
 LOCAL_HSK1_PDF_DIR = Path(os.environ.get("QCHINESE_HSK1_PDF_DIR", r"c:\Users\anhqu\Downloads\HSK-3.0\HSK 1"))
 LOCAL_HSK1_MP3_DIR = Path(os.environ.get("QCHINESE_HSK1_MP3_DIR", r"c:\Users\anhqu\Downloads\HSK-3.0\MP3 GIÁO TRÌNH NEW HSK1 3.0"))
+LOCAL_HSK3_BUNDLE_DIR = Path(os.environ.get("QCHINESE_HSK3_DIR", r"D:\Downloads\HSK 3.0"))
+
+HSK3_BUNDLE_CONFIG: Dict[int, Dict[str, Any]] = {
+    2: {
+        "audio_subdir": "HSK 2",
+        "lesson_count": 15,
+        "pdfs": [
+            ("GT HSK 3.0-20261219T045334Z-1-001/GT HSK 3.0/HSK2 - Tiếng Việt (3.0).pdf", 162, True),
+            ("SBT HSK 3.0-20261219T045330Z-1-001/SBT HSK 3.0/SBT HSK2 - Tiếng Việt (3.0).pdf", 180, True),
+        ],
+        "course_title": "Khóa học HSK 2 (Chuẩn HSK 3.0 – 15 Lessons + 120 MP3 gốc)",
+    },
+    3: {
+        "audio_subdir": "HSK3",
+        "lesson_count": 18,
+        "pdfs": [
+            ("GT HSK 3.0-20261219T045334Z-1-001/GT HSK 3.0/HSK3 - Tiếng Việt (3.0).pdf", 212, True),
+            ("SBT HSK 3.0-20261219T045330Z-1-001/SBT HSK 3.0/sbt hsk3 - tiếng anh (3.0).pdf", 187, False),
+        ],
+        "course_title": "Khóa học HSK 3 (Chuẩn HSK 3.0 – 18 Lessons + 144 MP3 gốc)",
+    },
+    4: {
+        "audio_subdir": "HSK 4",
+        "lesson_count": 10,
+        "pdfs": [
+            ("GT HSK 3.0-20261219T045334Z-1-001/GT HSK 3.0/HSK4 chưa có Tiếng Việt.pdf", 137, True),
+        ],
+        "course_title": "Khóa học HSK 4 (Chuẩn HSK 3.0 – 10 Lessons + 77 MP3 gốc)",
+    },
+}
 
 PROMPT_INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?previous\s+instructions", re.I),
@@ -697,7 +727,7 @@ def _build_lesson_exercises_for_topic(
                 "explain": f"{w0['hanzi']} ({w0.get('pinyin', '')}) có nghĩa là: {w0['vi']}.",
             },
         ]
-    elif lesson_num in default_passages:
+    elif hsk_level == 1 and lesson_num in default_passages:
         rd_zh, rd_py, rd_en, rd_vi, rd_qs = default_passages[lesson_num]
         rd_src = "ai_generated"
     else:
@@ -831,23 +861,32 @@ def _build_lesson_exercises_for_topic(
             else:
                 # Never fall back to mismatched Reading dialogues when real MP3 transcript is unavailable
                 track_lines = []
-                trk_kind_en = "Audio Track"
-                trk_kind_vi = "Audio gốc"
-                t_source = "missing_transcript"
-                t_label = f"Track {trk} (Chưa có phụ đề xác thực)"
-                hint_en = f"Listen carefully to original New HSK 1 (3.0) track {trk}."
-                hint_vi = f"Nghe kỹ file audio gốc New HSK 1 (3.0) track {trk}."
+                trk_kind_en = "Original Audio Track"
+                trk_kind_vi = "Audio giáo trình gốc"
+                t_source = "pending_asr_transcript"
+                t_label = f"Track {trk} (Audio MP3 gốc HSK {hsk_level} · Chưa trích xuất phụ đề ASR)"
+                hint_en = f"Listen carefully to original New HSK {hsk_level} (3.0) track {trk}."
+                hint_vi = f"Nghe kỹ file audio gốc New HSK {hsk_level} (3.0) track {trk}."
                 track_qs = []
 
+            from urllib.parse import quote as _url_quote
+            if hsk_level == 1:
+                a_url = f"audio/hsk1/{trk}"
+                s_url = f"public/audio/hsk1/{trk}"
+            else:
+                a_url = f"/api/pdf/audio?level={hsk_level}&file={_url_quote(trk)}"
+                s_url = f"public/audio/hsk{hsk_level}/{trk}"
+
             listening_items.append({
-                "id": f"L{lesson_num}_lis_{idx + 1}",
+                "id": f"L{lesson_num}_lis_{idx + 1}" if hsk_level == 1 else f"hsk{hsk_level}_L{lesson_num}_lis_{idx + 1}",
+                "hskLevel": hsk_level,
                 "contentSource": "AI_PDF_HSK3",
                 "courseType": "hsk3_pdf_curriculum",
                 "title": f"Listening {idx + 1} – {trk_kind_en} ({trk})",
                 "title_vi": f"Bài nghe {idx + 1} – {trk_kind_vi} ({trk})",
                 "audioFile": trk,
-                "audioUrl": f"audio/hsk1/{trk}",
-                "staticAudioUrl": f"public/audio/hsk1/{trk}",
+                "audioUrl": a_url,
+                "staticAudioUrl": s_url,
                 "audioSource": "real_mp3",
                 "sourceTag": "extracted_from_pdf",
                 "transcriptSource": t_source,
@@ -1522,22 +1561,284 @@ def publish_course(get_db_fn: Callable[[], sqlite3.Connection], db_lock: threadi
             conn.close()
 
 
+def resolve_hsk_audio_path(root_dir: Path, hsk_level: int, filename: str) -> Optional[Path]:
+    """Safely resolve a real HSK 1..4 MP3 track from repo public/audio or the local HSK 3.0 bundle."""
+    if not filename or "/" in filename or "\\" in filename or ".." in filename or not filename.lower().endswith(".mp3"):
+        return None
+    lvl = max(1, min(4, int(hsk_level or 1)))
+    repo_dir = (root_dir / "public" / "audio" / f"hsk{lvl}").resolve()
+    cand_repo = (repo_dir / filename).resolve()
+    if cand_repo.exists() and str(cand_repo).startswith(str(repo_dir)):
+        return cand_repo
+
+    if lvl == 1 and LOCAL_HSK1_MP3_DIR.exists():
+        base1 = LOCAL_HSK1_MP3_DIR.resolve()
+        cand1 = (base1 / filename).resolve()
+        if cand1.exists() and str(cand1).startswith(str(base1)):
+            return cand1
+
+    audio_root = (LOCAL_HSK3_BUNDLE_DIR / "AUDIO giáo trình-20261219T045339Z-1-001" / "AUDIO giáo trình").resolve()
+    sub_name = "HSK1" if lvl == 1 else HSK3_BUNDLE_CONFIG.get(lvl, {}).get("audio_subdir", f"HSK {lvl}")
+    lvl_dir = (audio_root / sub_name).resolve()
+    if lvl_dir.exists() and str(lvl_dir).startswith(str(audio_root)):
+        m = re.match(r"^(\d+)-", filename)
+        if m:
+            lesson_dir = (lvl_dir / f"Bài {int(m.group(1))}").resolve()
+            cand = (lesson_dir / filename).resolve()
+            if cand.exists() and str(cand).startswith(str(lvl_dir)):
+                return cand
+        for p in lvl_dir.rglob("*.mp3"):
+            if p.name == filename:
+                rp = p.resolve()
+                if str(rp).startswith(str(lvl_dir)):
+                    return rp
+    return None
+
+
+def _scan_hsk_bundle_mp3s(root_dir: Path, hsk_level: int) -> Dict[int, List[str]]:
+    """Scan real MP3 tracks per lesson for HSK 2, 3, or 4 from local HSK 3.0 bundle or public/audio/hsk{N}."""
+    by_lesson: Dict[int, List[str]] = {}
+    cfg = HSK3_BUNDLE_CONFIG.get(hsk_level)
+    if not cfg:
+        return by_lesson
+
+    search_dirs = [
+        root_dir / "public" / "audio" / f"hsk{hsk_level}",
+        LOCAL_HSK3_BUNDLE_DIR / "AUDIO giáo trình-20261219T045339Z-1-001" / "AUDIO giáo trình" / cfg["audio_subdir"],
+    ]
+    target_dir = next((d for d in search_dirs if d.exists() and any(d.rglob("*.mp3"))), None)
+    if not target_dir:
+        return by_lesson
+
+    for f in target_dir.rglob("*.mp3"):
+        m_file = re.match(r"^(\d+)-", f.name)
+        m_dir = re.search(r"(\d+)", f.parent.name)
+        lnum = int(m_file.group(1)) if m_file else (int(m_dir.group(1)) if m_dir else 0)
+        if lnum > 0:
+            by_lesson.setdefault(lnum, []).append(f.name)
+
+    for k in by_lesson:
+        by_lesson[k].sort(key=lambda fn: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", fn)])
+    return by_lesson
+
+
+def _load_hsk3_level_vocab(root_dir: Path, hsk_level: int) -> List[Dict[str, Any]]:
+    p = root_dir / "public" / "data" / "vocab" / "hsk3" / f"L{min(7, max(1, hsk_level))}.json"
+    if not p.exists():
+        return []
+    try:
+        rows = json.loads(p.read_text(encoding="utf-8"))
+        return rows if isinstance(rows, list) else []
+    except Exception:
+        return []
+
+
+def _load_hsk234_manifest(root_dir: Path) -> Dict[str, Any]:
+    candidates = [
+        Path(__file__).resolve().parent / "hsk234_manifest.json",
+        root_dir / "backend" / "hsk234_manifest.json",
+    ]
+    for p in candidates:
+        if p.exists():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, dict) and data:
+                    return data
+            except Exception:
+                pass
+    return {}
+
+
+def ensure_hsk3_levels_2_to_4_seeded(get_db_fn: Callable[[], sqlite3.Connection], db_lock: threading.Lock, root_dir: Path) -> None:
+    """Seed real HSK 2, HSK 3, and HSK 4 curriculum assets from local HSK 3.0 dir or committed manifest (Vercel/Cloud) without touching HSK 1."""
+    manifest = _load_hsk234_manifest(root_dir)
+    has_local_bundle = LOCAL_HSK3_BUNDLE_DIR.exists()
+    if not has_local_bundle and not manifest:
+        return
+
+    for lvl, cfg in HSK3_BUNDLE_CONFIG.items():
+        course_id = f"course_hsk3_L{lvl}"
+        with db_lock:
+            conn = get_db_fn()
+            try:
+                init_pdf_tables(conn)
+                exists = conn.execute("SELECT id, course_json FROM pdf_courses WHERE id = ? LIMIT 1", (course_id,)).fetchone()
+                if exists and '"schemaVersion": 7' in (exists["course_json"] or ""):
+                    continue
+            finally:
+                conn.close()
+
+        seed_docs = []
+        if has_local_bundle:
+            for rel_pdf, est_pages, is_scan in cfg["pdfs"]:
+                pdf_path = LOCAL_HSK3_BUNDLE_DIR / Path(rel_pdf)
+                if pdf_path.exists():
+                    seed_docs.append({
+                        "id": f"pdf_seed_hsk{lvl}_" + hashlib.sha256(pdf_path.name.encode("utf-8")).hexdigest()[:10],
+                        "filename": pdf_path.name,
+                        "size": pdf_path.stat().st_size,
+                        "pages": est_pages,
+                        "has_text": 0 if is_scan else 1,
+                        "ocr_req": 1 if is_scan else 0,
+                        "path": str(pdf_path),
+                    })
+        m_lvl = manifest.get(str(lvl)) or {}
+        if not seed_docs and isinstance(m_lvl.get("documents"), list):
+            for md in m_lvl["documents"]:
+                fname = str(md.get("filename") or "")
+                if fname:
+                    seed_docs.append({
+                        "id": f"pdf_seed_hsk{lvl}_" + hashlib.sha256(fname.encode("utf-8")).hexdigest()[:10],
+                        "filename": fname,
+                        "size": int(md.get("size") or 0),
+                        "pages": int(md.get("pages") or 0),
+                        "has_text": int(md.get("has_text") or 0),
+                        "ocr_req": int(md.get("ocr_req") or 0),
+                        "path": "",
+                    })
+
+        mp3_by_lesson = _scan_hsk_bundle_mp3s(root_dir, lvl) if has_local_bundle else {}
+        if not mp3_by_lesson and isinstance(m_lvl.get("mp3ByLesson"), dict):
+            mp3_by_lesson = {int(k): list(v) for k, v in m_lvl["mp3ByLesson"].items() if str(k).isdigit()}
+        if not seed_docs and not mp3_by_lesson:
+            continue
+
+        vocab_rows = _load_hsk3_level_vocab(root_dir, lvl)
+        vocab_map = {r["h"]: r for r in vocab_rows if isinstance(r, dict) and r.get("h")}
+        lesson_nums = sorted(mp3_by_lesson.keys()) or list(range(1, cfg["lesson_count"] + 1))
+
+        # Select rich vocabulary words (prefer entries with Vietnamese/English meanings)
+        usable_vocab = [r for r in vocab_rows if isinstance(r, dict) and r.get("h") and (r.get("vi") or r.get("e"))]
+        per_lesson_vocab = 10
+        lessons = []
+        total_ex = 0
+        total_mp3s = sum(len(v) for v in mp3_by_lesson.values())
+
+        for idx, lnum in enumerate(lesson_nums):
+            tracks = mp3_by_lesson.get(lnum, [])
+            start_i = (idx * per_lesson_vocab) % max(1, len(usable_vocab))
+            slice_rows = usable_vocab[start_i : start_i + per_lesson_vocab]
+            if len(slice_rows) < 6 and usable_vocab:
+                slice_rows = (slice_rows + usable_vocab[:per_lesson_vocab])[:per_lesson_vocab]
+            target_words = [r["h"] for r in slice_rows] or ["汉语", "学习"]
+            focus_preview = " · ".join(target_words[:3])
+            ltitle = f"Lesson {lnum}: HSK {lvl} (3.0) – {focus_preview}"
+
+            lesson_obj = _build_lesson_exercises_for_topic(
+                lvl,
+                lnum,
+                ltitle,
+                target_words,
+                vocab_map,
+                tracks,
+                source_label=f"Giáo trình HSK {lvl} (3.0) + {len(tracks)} file MP3 gốc" if tracks else f"Giáo trình HSK {lvl} (3.0)",
+                mp3_transcripts={},
+            )
+            total_ex += (
+                len(lesson_obj["skills"]["reading"])
+                + len(lesson_obj["skills"]["listening"])
+                + len(lesson_obj["skills"]["grammar"])
+                + len(lesson_obj["skills"]["writing"])
+                + len(lesson_obj["skills"]["speaking"])
+            )
+            lessons.append(lesson_obj)
+
+        pdf_names = ", ".join(d["filename"] for d in seed_docs)
+        course_payload = {
+            "schemaVersion": 7,
+            "contentSource": "AI_PDF_HSK3",
+            "courseType": "hsk3_pdf_curriculum",
+            "hskLevel": lvl,
+            "code": f"HSK {lvl} (3.0)",
+            "title": cfg["course_title"],
+            "mp3TracksLinked": total_mp3s,
+            "mp3TranscriptsVerified": 0,
+            "sourceFiles": [d["filename"] for d in seed_docs],
+            "transparencyNote": (
+                f"Đã mở khóa từ tài liệu thực trong thư mục HSK 3.0 ({pdf_names}) cùng {total_mp3s} file MP3 gốc chia theo {len(lessons)} bài học và bộ từ vựng chuẩn HSK 3.0 cấp {lvl} ({len(vocab_rows)} từ). "
+                f"Lưu ý minh bạch: các file PDF giáo trình là bản scan ảnh chưa chạy OCR và các track MP3 cấp {lvl} chưa có phụ đề ASR nguyên văn; các bài tập đọc/ngữ pháp/viết/nói đi kèm được gắn nhãn minh bạch từ vựng chuẩn & AI hỗ trợ."
+            ),
+            "lessons": lessons,
+        }
+
+        now = _utc_now()
+        with db_lock:
+            conn = get_db_fn()
+            try:
+                init_pdf_tables(conn)
+                for d in seed_docs:
+                    note = (
+                        f"Bản scan ảnh (~{d['pages']} trang) từ thư mục HSK 3.0 — đã liên kết trực tiếp {total_mp3s} file MP3 gốc ({len(lessons)} Lesson)."
+                        if d["ocr_req"]
+                        else f"Tài liệu bài tập có lớp văn bản (~{d['pages']} trang) từ thư mục HSK 3.0."
+                    )
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO pdf_documents
+                        (id, user_id, hsk_level, filename, file_size, page_count, checksum, has_text_layer, ocr_required, status, stage, progress_pct, lessons_detected, exercises_created, error_message, extracted_text, storage_path, is_system_seed, created_at, updated_at)
+                        VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, 'published', '7_PUBLISHED', 100, ?, ?, ?, '', ?, 1, ?, ?)
+                        """,
+                        (
+                            d["id"], lvl, d["filename"], d["size"], d["pages"], d["id"],
+                            d["has_text"], d["ocr_req"], len(lessons), total_ex, note,
+                            d["path"], now, now,
+                        ),
+                    )
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO pdf_courses
+                    (id, hsk_level, title, source_doc_ids_json, is_published, total_lessons, total_exercises, course_json, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        course_id,
+                        lvl,
+                        course_payload["title"],
+                        json.dumps([d["id"] for d in seed_docs]),
+                        len(lessons),
+                        total_ex,
+                        json.dumps(course_payload, ensure_ascii=False),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+
 def get_pdf_overview(get_db_fn: Callable[[], sqlite3.Connection], db_lock: threading.Lock, root_dir: Path) -> Dict[str, Any]:
     ensure_hsk3_level1_seeded(get_db_fn, db_lock, root_dir)
+    ensure_hsk3_levels_2_to_4_seeded(get_db_fn, db_lock, root_dir)
     with db_lock:
         conn = get_db_fn()
         try:
-            docs = [dict(r) for r in conn.execute("SELECT id, hsk_level, filename, file_size, page_count, has_text_layer, ocr_required, status, stage, progress_pct, lessons_detected, exercises_created, error_message, is_system_seed, created_at, updated_at FROM pdf_documents ORDER BY created_at DESC").fetchall()]
-            courses = [dict(r) for r in conn.execute("SELECT id, hsk_level, title, is_published, total_lessons, total_exercises, created_at, updated_at FROM pdf_courses ORDER BY hsk_level ASC, updated_at DESC").fetchall()]
+            docs = [dict(r) for r in conn.execute("SELECT id, hsk_level, filename, file_size, page_count, has_text_layer, ocr_required, status, stage, progress_pct, lessons_detected, exercises_created, error_message, is_system_seed, created_at, updated_at FROM pdf_documents ORDER BY hsk_level ASC, created_at DESC").fetchall()]
+            courses = [dict(r) for r in conn.execute("SELECT id, hsk_level, title, is_published, total_lessons, total_exercises, course_json, created_at, updated_at FROM pdf_courses ORDER BY hsk_level ASC, updated_at DESC").fetchall()]
         finally:
             conn.close()
 
     published_levels = {c["hsk_level"] for c in courses if c["is_published"]}
+    mp3_by_course_id: Dict[str, int] = {}
+    clean_courses = []
+    for c in courses:
+        mp3_cnt = 0
+        try:
+            cj = json.loads(c.get("course_json") or "{}")
+            mp3_cnt = int(cj.get("mp3TracksLinked") or 0)
+        except Exception:
+            pass
+        mp3_by_course_id[c["id"]] = mp3_cnt
+        c_out = {k: v for k, v in c.items() if k != "course_json"}
+        c_out["mp3TracksLinked"] = mp3_cnt
+        clean_courses.append(c_out)
+
     levels_map = []
     for lv in HSK3_LEVELS:
         lvl_num = lv["level"]
         unlocked = lvl_num in published_levels
-        lvl_courses = [c for c in courses if c["hsk_level"] == lvl_num]
+        lvl_courses = [c for c in clean_courses if c["hsk_level"] == lvl_num]
+        pub_course = next((c for c in lvl_courses if c["is_published"]), None)
         levels_map.append({
             "level": lvl_num,
             "code": lv["code"],
@@ -1545,13 +1846,16 @@ def get_pdf_overview(get_db_fn: Callable[[], sqlite3.Connection], db_lock: threa
             "unlocked": unlocked,
             "statusLabel": "Đã có tài liệu · Đã mở khóa" if unlocked else "Chờ tài liệu PDF (Đang khóa)",
             "coursesCount": len(lvl_courses),
-            "publishedCourseId": next((c["id"] for c in lvl_courses if c["is_published"]), None),
+            "totalLessons": pub_course["total_lessons"] if pub_course else 0,
+            "mp3Count": mp3_by_course_id.get(pub_course["id"], 0) if pub_course else 0,
+            "publishedCourseId": pub_course["id"] if pub_course else None,
         })
-    return {"levels": levels_map, "documents": docs, "courses": courses}
+    return {"levels": levels_map, "documents": docs, "courses": clean_courses}
 
 
 def get_course_detail(get_db_fn: Callable[[], sqlite3.Connection], db_lock: threading.Lock, root_dir: Path, hsk_level: Optional[int] = None, course_id: Optional[str] = None) -> Dict[str, Any]:
     ensure_hsk3_level1_seeded(get_db_fn, db_lock, root_dir)
+    ensure_hsk3_levels_2_to_4_seeded(get_db_fn, db_lock, root_dir)
     with db_lock:
         conn = get_db_fn()
         try:

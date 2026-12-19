@@ -25,67 +25,69 @@ window.QDashboardAssessment = (function () {
     const writingDone = Object.values(st.hanziProgress).reduce((a, b) => a + (b.attempts || 0), 0) + st.writingSubmissions.length;
     const lastScoreText = p.lastTestScore != null ? `${p.lastTestScore}/100` : "Chưa kiểm tra";
 
+    const ic = (name, size = 15) => (window.QIcons ? QIcons.svg(name, size) : "");
+
     // Calculate daily goal completion across the 6 tasks + study time
     const tasks = [
       {
         id: "t1",
-        title: `1. Học ${targets.newWords} từ vựng mới`,
+        title: `Học ${targets.newWords} từ vựng mới`,
         done: log.newWords || 0,
         goal: targets.newWords,
         unit: "từ",
         route: "vocab",
         btnLabel: "Học từ mới",
-        icon: "📖"
+        icon: "vocab"
       },
       {
         id: "t2",
-        title: `2. Ôn tập ${targets.reviewWords} từ cũ (SRS)`,
+        title: `Ôn tập ${targets.reviewWords} từ cũ (SRS)`,
         done: log.reviewWords || 0,
         goal: targets.reviewWords,
         unit: "từ",
         route: "vocab",
         btnLabel: "Ôn tập ngay",
-        icon: "🔄"
+        icon: "refresh"
       },
       {
         id: "t3",
-        title: `3. Học ${targets.grammarCount} cấu trúc ngữ pháp`,
+        title: `Học ${targets.grammarCount} cấu trúc ngữ pháp`,
         done: log.grammarCount || 0,
         goal: targets.grammarCount,
         unit: "bài",
         route: "grammar",
         btnLabel: "Học ngữ pháp",
-        icon: "🧩"
+        icon: "grammar"
       },
       {
         id: "t4",
-        title: `4. Luyện nghe ${targets.listeningCount} đoạn hội thoại`,
+        title: `Luyện nghe ${targets.listeningCount} đoạn hội thoại`,
         done: log.listeningCount || 0,
         goal: targets.listeningCount,
         unit: "bài",
         route: "listening",
         btnLabel: "Luyện nghe",
-        icon: "🎧"
+        icon: "listening"
       },
       {
         id: "t5",
-        title: `5. Viết ${targets.hanziWriteCount} chữ Hán chuẩn nét`,
+        title: `Viết ${targets.hanziWriteCount} chữ Hán chuẩn nét`,
         done: log.hanziWriteCount || 0,
         goal: targets.hanziWriteCount,
         unit: "chữ",
         route: "hanzi",
         btnLabel: "Luyện viết nét",
-        icon: "✍️"
+        icon: "hanzi"
       },
       {
         id: "t6",
-        title: `6. Luyện nói ${targets.speakingMinutes} phút với AI`,
+        title: `Luyện nói ${targets.speakingMinutes} phút với AI`,
         done: log.speakingMinutes || 0,
         goal: targets.speakingMinutes,
         unit: "phút",
         route: "speaking",
         btnLabel: "Trò chuyện AI",
-        icon: "🎙️"
+        icon: "speaking"
       }
     ];
 
@@ -95,38 +97,33 @@ window.QDashboardAssessment = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
-            <span class="badge badge-jade">🌱 Trình độ: ${QCore.escapeHtml(p.levelLabel)}</span>
-            <span class="badge badge-blue">🎯 Cấp độ đang học: HSK ${p.hskLevel} (Giản thể 简体)</span>
-            <span class="badge badge-amber">🔥 Chuỗi học liên tục: ${p.streakDays} ngày</span>
-          </div>
-          <h2>Xin chào, ${QCore.escapeHtml(p.name)}! 👋</h2>
-          <p>Chào mừng bạn đến với giáo viên tiếng Trung Giản thể cá nhân. Đi từng bước thật chắc từ Pinyin, thanh điệu đến chữ Hán và giao tiếp nhé!</p>
+          <h2>Xin chào, ${QCore.escapeHtml(p.name)}</h2>
+          <p>Trình độ <strong>${QCore.escapeHtml(p.levelLabel)}</strong> · Đang học <strong>HSK ${p.hskLevel} (简体中文)</strong> · Chuỗi <strong>${p.streakDays} ngày</strong> liên tục.</p>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           ${
             !p.placementCompleted
-              ? `<button class="btn btn-primary" data-goto="assessment">🧭 Làm bài Đánh giá đầu vào</button>`
-              : `<button class="btn btn-outline" data-goto="assessment">📊 Xem lộ trình HSK 1–6</button>`
+              ? `<button class="btn btn-primary" data-goto="assessment">${ic("assessment", 15)} Đánh giá đầu vào</button>`
+              : `<button class="btn btn-outline" data-goto="assessment">${ic("analytics", 15)} Lộ trình HSK 1–6</button>`
           }
-          <button class="btn btn-soft" id="btn-open-tutor-12">👩‍🏫 Học 1 từ mới theo 12 bước AI</button>
+          <button class="btn btn-soft" id="btn-open-tutor-12">${ic("sparkle", 15)} Học 1 từ theo 12 bước AI</button>
         </div>
       </div>
 
       ${
         !p.placementCompleted
           ? `
-        <div class="card" style="margin-bottom:20px;background:linear-gradient(120deg, var(--bg-accent-soft), var(--bg-surface));border-color:var(--primary);">
+        <div class="card" style="margin-bottom:20px;border-color:var(--primary-border);background:var(--bg-accent-soft);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
             <div>
-              <strong style="font-size:16px;color:var(--primary);">✨ Gợi ý cho người mới bắt đầu từ con số 0</strong>
-              <p style="margin:4px 0 0;color:var(--text-secondary);font-size:14px;">
-                Nếu bạn hoàn toàn chưa biết Pinyin hay chữ Hán, bạn có thể <strong>làm bài Đánh giá đầu vào</strong> (có nút <em>"Chưa biết câu này"</em> không áp lực) hoặc bắt đầu ngay với <strong>Bảng Pinyin & 4 Thanh điệu</strong>!
+              <strong style="font-size:15px;color:var(--primary);">Lộ trình cho người mới bắt đầu từ con số 0</strong>
+              <p style="margin:4px 0 0;color:var(--text-secondary);font-size:13.5px;max-width:64ch;">
+                Nếu bạn chưa biết Pinyin hay chữ Hán, hãy làm bài <strong>Đánh giá đầu vào</strong> (có nút <em>"Chưa biết câu này"</em>) hoặc bắt đầu trực tiếp với <strong>Bảng Pinyin &amp; 4 Thanh điệu</strong>.
               </p>
             </div>
-            <div style="display:flex;gap:8px;">
-              <button class="btn btn-primary btn-sm" data-goto="pinyin">1. Học Pinyin & 4 Thanh điệu</button>
-              <button class="btn btn-outline btn-sm" data-goto="hanzi">2. Khám phá chữ 你 đầu tiên</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" data-goto="pinyin">${ic("pinyin", 14)} Học Pinyin &amp; 4 Thanh điệu</button>
+              <button class="btn btn-outline btn-sm" data-goto="hanzi">${ic("hanzi", 14)} Khám phá chữ 你</button>
             </div>
           </div>
         </div>
@@ -134,74 +131,74 @@ window.QDashboardAssessment = (function () {
           : ""
       }
 
-      <!-- 8 Overview Metric Cards -->
-      <div class="grid-4" style="margin-bottom:22px;">
-        <div class="kpi-card">
-          <span class="kpi-label">Tổng từ vựng đã học</span>
+      <!-- Unified 8-Metric Architectural Strip -->
+      <div class="metric-strip">
+        <div class="metric-cell">
+          <span class="kpi-label">Từ vựng đã học</span>
           <span class="kpi-value">${vocabLearned}</span>
-          <span class="kpi-sub">Hệ thống lặp lại ngắt quãng SRS</span>
+          <span class="kpi-sub">Lặp lại ngắt quãng SRS</span>
         </div>
-        <div class="kpi-card">
+        <div class="metric-cell">
           <span class="kpi-label">Chữ Hán đã ghi nhớ</span>
           <span class="kpi-value">${hanziMemorized}</span>
-          <span class="kpi-sub">Viết đúng nét ≥ 75%</span>
+          <span class="kpi-sub">Độ chính xác nét ≥ 75%</span>
         </div>
-        <div class="kpi-card">
+        <div class="metric-cell">
           <span class="kpi-label">Bài nghe hoàn thành</span>
           <span class="kpi-value">${listeningDone}</span>
-          <span class="kpi-sub">Chuẩn âm Phổ thông zh-CN</span>
+          <span class="kpi-sub">Chuẩn Phổ thông zh-CN</span>
         </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Lượt viết đã thực hành</span>
+        <div class="metric-cell">
+          <span class="kpi-label">Lượt viết thực hành</span>
           <span class="kpi-value">${writingDone}</span>
-          <span class="kpi-sub">Chữ Hán & viết câu AI</span>
+          <span class="kpi-sub">Chữ Hán &amp; viết câu AI</span>
         </div>
-        <div class="kpi-card">
+        <div class="metric-cell">
           <span class="kpi-label">Điểm kiểm tra gần nhất</span>
           <span class="kpi-value">${lastScoreText}</span>
           <span class="kpi-sub">Đánh giá năng lực thực tế</span>
         </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Thời gian học tập</span>
-          <span class="kpi-value">${log.minutes}p <small style="font-size:13px;font-weight:500;color:var(--text-muted);">/ ${p.dailyGoalMinutes}p hôm nay</small></span>
+        <div class="metric-cell">
+          <span class="kpi-label">Thời gian học hôm nay</span>
+          <span class="kpi-value">${log.minutes}p <small style="font-size:12.5px;font-weight:500;color:var(--text-muted);">/ ${p.dailyGoalMinutes}p</small></span>
           <span class="kpi-sub">Tổng tích lũy: ${p.totalStudyMinutes} phút</span>
         </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Chuỗi ngày liên tục</span>
-          <span class="kpi-value">🔥 ${p.streakDays} ngày</span>
-          <span class="kpi-sub">Duy trì thói quen mỗi ngày</span>
+        <div class="metric-cell">
+          <span class="kpi-label">Chuỗi học liên tục</span>
+          <span class="kpi-value">${p.streakDays} <small style="font-size:13px;font-weight:500;color:var(--text-muted);">ngày</small></span>
+          <span class="kpi-sub">Duy trì thói quen hàng ngày</span>
         </div>
-        <div class="kpi-card">
+        <div class="metric-cell">
           <span class="kpi-label">Hoàn thành mục tiêu ngày</span>
           <span class="kpi-value">${overallGoalPct}%</span>
-          <div class="progress-track" style="margin-top:4px;"><div class="progress-fill" style="width:${overallGoalPct}%"></div></div>
+          <div class="progress-track" style="margin-top:6px;"><div class="progress-fill" style="width:${overallGoalPct}%"></div></div>
         </div>
       </div>
 
-      <!-- Today's Study Area & Goal Customizer -->
-      <div class="grid-2">
+      <!-- Asymmetric 7/5 Study Workspace -->
+      <div class="grid-split-7-5">
         <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+          <div class="section-head">
             <div>
-              <h3 style="margin:0;font-size:18px;">📅 Khu vực học hôm nay</h3>
-              <small style="color:var(--text-muted);">Hoàn thành từng nhiệm vụ nhỏ để xây nền tảng HSK ${p.hskLevel} vững chắc</small>
+              <h3>${ic("layers", 16)} Kế hoạch học tập hôm nay</h3>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Hoàn thành từng nhiệm vụ nhỏ để xây nền tảng HSK ${p.hskLevel} vững chắc</div>
             </div>
-            <button class="btn btn-outline btn-sm" id="btn-edit-goals">⚙️ Tùy chỉnh mục tiêu</button>
+            <button class="btn btn-outline btn-sm" id="btn-edit-goals">${ic("sliders", 14)} Tùy chỉnh mục tiêu</button>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:11px;">
+          <div class="task-list">
             ${tasks
               .map((t) => {
                 const pct = Math.min(100, Math.round((t.done / Math.max(1, t.goal)) * 100));
                 const isDone = t.done >= t.goal;
                 return `
-                  <div class="card-subtle" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                    <div style="flex:1;min-width:200px;">
-                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
-                        <strong style="font-size:14px;">${t.icon} ${t.title}</strong>
-                        <span class="badge ${isDone ? "badge-jade" : ""}">${isDone ? "✓ Hoàn thành" : `${t.done}/${t.goal} ${t.unit}`}</span>
+                  <div class="task-row">
+                    <div class="task-row-main">
+                      <div class="task-row-head">
+                        <span class="task-row-title">${ic(t.icon, 15)} ${t.title}</span>
+                        <span class="badge ${isDone ? "badge-jade" : ""} mono-num">${isDone ? "Hoàn thành" : `${t.done}/${t.goal} ${t.unit}`}</span>
                       </div>
-                      <div class="progress-track" style="height:7px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
                     </div>
                     <button class="btn ${isDone ? "btn-outline" : "btn-primary"} btn-sm" data-goto="${t.route}">${t.btnLabel}</button>
                   </div>
@@ -211,26 +208,26 @@ window.QDashboardAssessment = (function () {
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:18px;">
-          <!-- Featured Character of the Day -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Featured Character Specimen -->
           <div class="card">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-              <h3 style="margin:0;font-size:17px;">✨ Chữ Hán tiêu điểm hôm nay</h3>
+            <div class="section-head" style="margin-bottom:12px;">
+              <h3>Chữ Hán tiêu điểm</h3>
               <span class="badge badge-jade">Giản thể · HSK 1</span>
             </div>
-            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
-              <div style="width:96px;height:96px;border-radius:18px;background:var(--bg-subtle);border:1.5px solid var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;" id="dash-hero-char">
-                <span class="hanzi-calligraphy" style="font-size:48px;line-height:1.1;">你</span>
-                <span class="pinyin-text" style="font-size:13px;color:var(--primary);font-weight:700;">nǐ</span>
+            <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+              <div class="hanzi-specimen" id="dash-hero-char" title="Mở Học chữ Hán">
+                <span class="hanzi-calligraphy" style="font-size:46px;line-height:1.05;">你</span>
+                <span class="pinyin-text" style="font-size:12.5px;color:var(--primary);font-weight:700;margin-top:2px;">nǐ</span>
               </div>
-              <div style="flex:1;min-width:190px;">
-                <div style="font-weight:700;font-size:16px;margin-bottom:4px;">你 (nǐ) — Bạn · You</div>
-                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
+              <div style="flex:1;min-width:180px;">
+                <div style="font-weight:700;font-size:15.5px;margin-bottom:4px;">你 (nǐ) — Bạn · You</div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;line-height:1.5;">
                   Bộ Nhân đứng <strong>亻</strong> + <strong>尔</strong> · 7 nét · Gợi ý đọc gần đúng: <em>nỉ</em>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn btn-soft btn-sm" id="dash-play-ni">🔊 Nghe phát âm</button>
-                  <button class="btn btn-primary btn-sm" id="dash-practice-ni">✍️ Xem nét & Tập viết</button>
+                  <button class="btn btn-soft btn-sm" id="dash-play-ni">${ic("volume", 14)} Nghe phát âm</button>
+                  <button class="btn btn-primary btn-sm" id="dash-practice-ni">${ic("hanzi", 14)} Xem nét &amp; Tập viết</button>
                 </div>
               </div>
             </div>
@@ -238,34 +235,36 @@ window.QDashboardAssessment = (function () {
 
           <!-- Daily Goal Customizer Form (Collapsible) -->
           <div class="card" id="goal-editor-card" style="display:none;">
-            <h3 style="margin:0 0 12px;font-size:16px;">⚙️ Tùy chỉnh mục tiêu học tập hàng ngày</h3>
+            <div class="section-head" style="margin-bottom:12px;">
+              <h3>${ic("sliders", 15)} Tùy chỉnh mục tiêu hàng ngày</h3>
+            </div>
             <div class="grid-2" style="gap:10px;">
-              <label style="font-size:13px;">Thời gian học / ngày (phút)
-                <input type="number" min="5" max="240" class="input-field" id="goal-minutes" value="${p.dailyGoalMinutes}">
+              <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">Thời gian học / ngày (phút)
+                <input type="number" min="5" max="240" class="input-field" id="goal-minutes" value="${p.dailyGoalMinutes}" style="margin-top:4px;">
               </label>
-              <label style="font-size:13px;">Từ vựng mới / ngày
-                <input type="number" min="1" max="50" class="input-field" id="goal-new-words" value="${targets.newWords}">
+              <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">Từ vựng mới / ngày
+                <input type="number" min="1" max="50" class="input-field" id="goal-new-words" value="${targets.newWords}" style="margin-top:4px;">
               </label>
-              <label style="font-size:13px;">Ôn tập từ cũ / ngày
-                <input type="number" min="1" max="100" class="input-field" id="goal-rev-words" value="${targets.reviewWords}">
+              <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">Ôn tập từ cũ / ngày
+                <input type="number" min="1" max="100" class="input-field" id="goal-rev-words" value="${targets.reviewWords}" style="margin-top:4px;">
               </label>
-              <label style="font-size:13px;">Cấu trúc ngữ pháp / ngày
-                <input type="number" min="1" max="10" class="input-field" id="goal-grammar" value="${targets.grammarCount}">
+              <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">Cấu trúc ngữ pháp / ngày
+                <input type="number" min="1" max="10" class="input-field" id="goal-grammar" value="${targets.grammarCount}" style="margin-top:4px;">
               </label>
-              <label style="font-size:13px;">Bài hội thoại nghe / ngày
-                <input type="number" min="1" max="10" class="input-field" id="goal-listening" value="${targets.listeningCount}">
+              <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">Bài hội thoại nghe / ngày
+                <input type="number" min="1" max="10" class="input-field" id="goal-listening" value="${targets.listeningCount}" style="margin-top:4px;">
               </label>
-              <label style="font-size:13px;">Chữ Hán luyện viết / ngày
-                <input type="number" min="1" max="30" class="input-field" id="goal-hanzi" value="${targets.hanziWriteCount}">
+              <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);">Chữ Hán luyện viết / ngày
+                <input type="number" min="1" max="30" class="input-field" id="goal-hanzi" value="${targets.hanziWriteCount}" style="margin-top:4px;">
               </label>
             </div>
-            <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+            <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
               <button class="btn btn-outline btn-sm" id="btn-cancel-goals">Đóng</button>
               <button class="btn btn-primary btn-sm" id="btn-save-goals">Lưu mục tiêu</button>
             </div>
           </div>
 
-          <!-- Personalized Weak-Points & Next Lesson Intelligence -->
+          <!-- Personalized Next-Step Intelligence -->
           ${(() => {
             const now = Date.now();
             const dueSrs = Object.keys(st.srs || {}).filter((id) => st.srs[id].nextReview <= now).length;
@@ -278,19 +277,31 @@ window.QDashboardAssessment = (function () {
               ? { label: `Ôn ngay ${dueSrs} từ vựng đến hạn SRS`, route: "vocab", params: { mode: "flashcard", status: "due" } }
               : pendingMats > 0
               ? { label: `Tiếp tục ${pendingMats} tài liệu cá nhân đang làm dở`, route: "materials", params: {} }
-              : { label: "Vào Phòng luyện Pinyin phân biệt âm bật hơi & cong lưỡi", route: "pinyin", params: { tab: "contrast" } };
+              : { label: "Phòng luyện Pinyin: âm bật hơi & cong lưỡi", route: "pinyin", params: { tab: "contrast" } };
             return `
-              <div class="card" style="border-color:var(--primary);background:linear-gradient(135deg,var(--bg-accent-soft),var(--bg-surface));">
-                <h3 style="margin:0 0 10px;font-size:16px;">🎯 Gợi ý Cá nhân hóa Hôm nay (Từ dữ liệu thực)</h3>
-                <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;margin-bottom:12px;">
-                  <div>🔄 <strong>Từ đến hạn ôn SRS:</strong> ${dueSrs} từ ${lapseSrs ? `(${lapseSrs} từ hay quên)` : ""}</div>
-                  <div>🎵 <strong>Âm Pinyin cần cải thiện:</strong> ${weakPhon.length ? weakPhon.map(([k, v]) => `<span class="badge badge-red">${QCore.escapeHtml(k)} (${v.wrong} lỗi)</span>`).join(" ") : "Chưa ghi nhận lỗi — hãy thử Challenge Pinyin!"}</div>
-                  <div>📁 <strong>Kho tài liệu cá nhân:</strong> ${(st.materials || []).length} tài liệu (${pendingMats} đang học / chưa làm)</div>
+              <div class="card" style="border-color:var(--primary-border);">
+                <div class="section-head" style="margin-bottom:10px;">
+                  <h3>${ic("aiTutor", 16)} Đề xuất học tiếp theo</h3>
+                  <span class="badge badge-jade">Từ dữ liệu thực</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+                  <div style="display:flex;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--border-color);">
+                    <span>Từ đến hạn ôn SRS</span>
+                    <strong style="color:var(--text-main);" class="mono-num">${dueSrs} từ ${lapseSrs ? `(${lapseSrs} hay quên)` : ""}</strong>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--border-color);flex-wrap:wrap;">
+                    <span>Âm Pinyin cần củng cố</span>
+                    <span>${weakPhon.length ? weakPhon.map(([k, v]) => `<span class="badge badge-red">${QCore.escapeHtml(k)} (${v.wrong})</span>`).join(" ") : `<span style="color:var(--text-muted);">Chưa ghi nhận lỗi</span>`}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;gap:8px;">
+                    <span>Kho tài liệu cá nhân</span>
+                    <strong style="color:var(--text-main);" class="mono-num">${(st.materials || []).length} tài liệu (${pendingMats} đang học)</strong>
+                  </div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn btn-primary btn-sm" id="dash-next-rec">🚀 ${QCore.escapeHtml(nextAction.label)}</button>
-                  <button class="btn btn-soft btn-sm" data-goto="ai-tutor">🤖 Hỏi AI Tutor</button>
-                  <button class="btn btn-outline btn-sm" data-goto="materials">📁 Kho tài liệu</button>
+                  <button class="btn btn-primary btn-sm" id="dash-next-rec">${ic("arrowRight", 14)} ${QCore.escapeHtml(nextAction.label)}</button>
+                  <button class="btn btn-soft btn-sm" data-goto="ai-tutor">${ic("aiTutor", 14)} Hỏi AI Tutor</button>
+                  <button class="btn btn-outline btn-sm" data-goto="ai-pdf">${ic("aiPdf", 14)} Giáo trình HSK 3.0</button>
                 </div>
               </div>
             `;
@@ -298,9 +309,11 @@ window.QDashboardAssessment = (function () {
 
           <!-- Quick Smart Pinyin Lookup Tip -->
           <div class="card-subtle">
-            <strong style="font-size:14px;">💡 Mẹo cho người mới: Gõ Pinyin tự động gợi ý chữ Hán!</strong>
-            <p style="margin:5px 0 0;font-size:13px;color:var(--text-secondary);">
-              Bạn chưa cài bàn phím tiếng Trung? Không sao cả! Ở bất kỳ ô luyện viết hay trò chuyện nào trên QChinese, chỉ cần gõ Pinyin (ví dụ <code>nihao</code>, <code>xihuan</code>, <code>zhongwen</code>), thanh gợi ý sẽ hiện ngay chữ Hán Giản thể kèm dấu thanh điệu và nghĩa tiếng Việt cho bạn chọn!
+            <div style="font-size:13px;font-weight:700;color:var(--text-main);display:flex;align-items:center;gap:6px;">
+              ${ic("info", 14)} Gõ Pinyin tự động gợi ý chữ Hán
+            </div>
+            <p style="margin:5px 0 0;font-size:12.5px;color:var(--text-secondary);line-height:1.55;">
+              Ở bất kỳ ô luyện viết hay trò chuyện nào trên QChinese, chỉ cần gõ Pinyin (ví dụ <code>nihao</code>, <code>xihuan</code>, <code>zhongwen</code>), thanh gợi ý sẽ hiện chữ Hán Giản thể kèm dấu thanh điệu và nghĩa tiếng Việt.
             </p>
           </div>
         </div>

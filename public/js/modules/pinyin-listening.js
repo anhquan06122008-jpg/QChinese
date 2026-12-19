@@ -150,23 +150,23 @@ window.QPinyinListening = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>🎵 Phòng Luyện Phát Âm Pinyin Chuyên Sâu (Thanh mẫu · Vận mẫu · Thanh điệu)</h2>
-          <p>Thiết kế riêng cho người Việt: Sơ đồ lưỡi – môi trực quan, phân biệt chính xác âm bật hơi, cong lưỡi, mũi -n/-ng và bài luyện nghe 4 cấp độ.</p>
+          <h2>Phòng Luyện Phát Âm Pinyin</h2>
+          <p>Sơ đồ lưỡi – môi trực quan cho người Việt: phân biệt âm bật hơi, cong lưỡi, mũi -n/-ng và luyện nghe 4 cấp độ.</p>
         </div>
         ${weakPairs.length ? `
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <span style="font-size:12.5px;color:var(--text-muted);">Âm bạn hay nhầm:</span>
-            ${weakPairs.map(([k, v]) => `<button class="btn btn-outline btn-sm" style="border-color:var(--accent-red);color:var(--accent-red);" data-jump-pair="${QCore.escapeHtml(k)}">⚠️ ${QCore.escapeHtml(k)} (${v.wrong} lỗi)</button>`).join("")}
+            <span style="font-size:12.5px;color:var(--text-muted);">Âm hay nhầm:</span>
+            ${weakPairs.map(([k, v]) => `<button class="btn btn-danger btn-sm mono-num" data-jump-pair="${QCore.escapeHtml(k)}">${QCore.escapeHtml(k)} (${v.wrong})</button>`).join("")}
           </div>
         ` : ""}
       </div>
 
       <div class="tabs-bar" style="margin-bottom:20px;flex-wrap:wrap;">
-        <button class="tab-pill ${pyTab === "chart" ? "active" : ""}" data-pytab="chart">1. Bảng Pinyin Tương Tác (21+38+16)</button>
-        <button class="tab-pill ${pyTab === "contrast" ? "active" : ""}" data-pytab="contrast">2. Đối chiếu Âm Khó (b/p · zh/z · an/ang)</button>
-        <button class="tab-pill ${pyTab === "tones" ? "active" : ""}" data-pytab="tones">3. 4 Thanh điệu & Biến điệu</button>
+        <button class="tab-pill ${pyTab === "chart" ? "active" : ""}" data-pytab="chart">1. Bảng Pinyin (21+38+16)</button>
+        <button class="tab-pill ${pyTab === "contrast" ? "active" : ""}" data-pytab="contrast">2. Đối chiếu Âm Khó</button>
+        <button class="tab-pill ${pyTab === "tones" ? "active" : ""}" data-pytab="tones">3. 4 Thanh điệu &amp; Biến điệu</button>
         <button class="tab-pill ${pyTab === "combiner" ? "active" : ""}" data-pytab="combiner">4. Bảng Ghép Âm</button>
-        <button class="tab-pill ${pyTab === "challenge" ? "active" : ""}" data-pytab="challenge">5. CHALLENGE Nghe & Phân biệt</button>
+        <button class="tab-pill ${pyTab === "challenge" ? "active" : ""}" data-pytab="challenge">5. Thử thách Nghe phân biệt</button>
       </div>
 
       <div id="pinyin-stage"></div>
@@ -855,15 +855,11 @@ window.QPinyinListening = (function () {
       container.innerHTML = `
         <div class="page-header">
           <div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
-              <span class="badge badge-jade">🎧 External Listening Library</span>
-              <span class="badge badge-blue">Độc lập hoàn toàn với AI PDF HSK 3.0</span>
-            </div>
-            <h2 style="margin:0;">🎧 Listening — Thư Viện Luyện Nghe Mở Rộng (HSK 1 – HSK 6)</h2>
-            <p style="margin:4px 0 0;">Hội thoại đời sống, hội thoại học tập, nghe thông báo, nghe phỏng vấn và tình huống thực tế với 4 chế độ bài tập tương tác.</p>
+            <h2>Luyện Nghe Mở Rộng (HSK 1 – HSK 6)</h2>
+            <p>Hội thoại đời sống, học tập, thông báo và tình huống thực tế với 4 chế độ bài tập nghe tương tác.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-soft btn-sm" id="lis-open-materials">📁 Mở file nghe cá nhân (${audioMaterials.length})</button>
+            <button class="btn btn-soft btn-sm" id="lis-open-materials">${window.QIcons ? QIcons.svg("materials", 14) : ""} File nghe cá nhân (${audioMaterials.length})</button>
           </div>
         </div>
 
@@ -879,34 +875,32 @@ window.QPinyinListening = (function () {
               ${categories.map((cat) => `<option value="${QCore.escapeHtml(cat)}" ${lisCatFilter === cat ? "selected" : ""}>${QCore.escapeHtml(cat)}</option>`).join("")}
             </select>
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--primary);">
-            ✅ Đã hoàn thành: ${(st.listeningCompleted || []).length} / ${lessons.length} bài nghe
-          </div>
+          <span class="badge badge-jade mono-num">Hoàn thành ${(st.listeningCompleted || []).length} / ${lessons.length}</span>
         </div>
 
-        <!-- QEnglish-style Listening Lesson Cards Grid -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;">
+        <!-- Listening Lesson Cards Grid -->
+        <div class="lesson-list-grid">
           ${filtered.map((l) => {
             const isDone = st.listeningCompleted.includes(l.id) || (extProg.completedIds || []).includes(l.id);
             const bestScore = (extProg.scoresById && extProg.scoresById[l.id]) || (isDone ? 95 : null);
             const srcName = (l.sourceAttribution && l.sourceAttribution.name) || "Thư viện mở rộng";
             return `
-              <div class="card" data-open-lis-card="${QCore.escapeHtml(l.id)}" style="padding:20px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:${isDone ? "var(--primary)" : "var(--border-color)"};transition:transform .15s ease;">
+              <div class="card card-interactive" data-open-lis-card="${QCore.escapeHtml(l.id)}" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-color:${isDone ? "var(--primary)" : "var(--border-color)"};">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                      <span class="badge badge-jade">HSK ${l.hsk_level}</span>
-                      <span class="badge badge-amber">${QCore.escapeHtml(l.category)}</span>
+                      <span class="badge badge-jade mono-num">HSK ${l.hsk_level}</span>
+                      <span class="badge">${QCore.escapeHtml(l.category)}</span>
                     </div>
                     ${isDone
-                      ? `<span style="font-size:12px;font-weight:700;color:var(--primary);">✅ Đã học (${bestScore}%)</span>`
-                      : `<span style="font-size:12px;color:var(--text-muted);">${(l.lines || []).length} câu thoại</span>`}
+                      ? `<span class="badge badge-jade mono-num">${bestScore}%</span>`
+                      : `<span style="font-size:12px;color:var(--text-muted);" class="mono-num">${(l.lines || []).length} câu thoại</span>`}
                   </div>
-                  <h3 style="margin:0 0 8px;font-size:17px;line-height:1.4;">${QCore.escapeHtml(l.title)}</h3>
+                  <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;line-height:1.4;">${QCore.escapeHtml(l.title)}</h3>
                   <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.55;">${QCore.escapeHtml(l.summary || "")}</p>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border-color);font-size:12.5px;">
-                  <span style="color:var(--text-muted);">4 bài tập • 📦 ${QCore.escapeHtml(srcName)}</span>
+                  <span style="color:var(--text-muted);">4 bài tập · ${QCore.escapeHtml(srcName)}</span>
                   <strong style="color:var(--primary);">Mở bài nghe →</strong>
                 </div>
               </div>

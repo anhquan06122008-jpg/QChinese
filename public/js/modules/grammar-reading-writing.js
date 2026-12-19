@@ -15,15 +15,8 @@ window.QGrammarReadingWriting = (function () {
 
   function renderHskBadge(level) {
     const lv = Number(level || 1);
-    const colors = {
-      1: "background:rgba(16,185,129,0.16);color:#10b981;border:1px solid rgba(16,185,129,0.35);",
-      2: "background:rgba(59,130,246,0.16);color:#3b82f6;border:1px solid rgba(59,130,246,0.35);",
-      3: "background:rgba(139,92,246,0.16);color:#8b5cf6;border:1px solid rgba(139,92,246,0.35);",
-      4: "background:rgba(245,158,11,0.16);color:#f59e0b;border:1px solid rgba(245,158,11,0.35);",
-      5: "background:rgba(236,72,153,0.16);color:#ec4899;border:1px solid rgba(236,72,153,0.35);",
-      6: "background:rgba(239,68,68,0.16);color:#ef4444;border:1px solid rgba(239,68,68,0.35);"
-    };
-    return `<span class="badge" style="${colors[lv] || colors[1]}font-weight:800;">HSK ${lv}</span>`;
+    const cls = lv <= 2 ? "badge-jade" : lv <= 4 ? "badge-blue" : lv === 5 ? "badge-amber" : "badge-red";
+    return `<span class="badge ${cls} mono-num">HSK ${lv}</span>`;
   }
 
   /* ==================== 6.2. EXTERNAL GRAMMAR STUDIO ==================== */
@@ -59,13 +52,10 @@ window.QGrammarReadingWriting = (function () {
       container.innerHTML = `
         <div class="page-header">
           <div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
-              <span class="badge badge-jade">🧩 External Grammar Library</span>
-              <span class="badge badge-blue">Độc lập hoàn toàn với AI PDF HSK 3.0</span>
-            </div>
-            <h2 style="margin:0;">🧩 Grammar — Thư Viện Ngữ Pháp Tiếng Trung (HSK 1 – HSK 6)</h2>
-            <p style="margin:4px 0 0;">Mỗi chuyên đề gồm công thức, giải thích Việt – Anh, lỗi sai kinh điển và 5 dạng bài tập (Cấu trúc câu, Điền từ, Chọn đáp án, Sắp xếp câu, Sửa lỗi ngữ pháp).</p>
+            <h2>Ngữ Pháp Tiếng Trung (HSK 1 – HSK 6)</h2>
+            <p>Thư viện chuyên đề ngữ pháp gồm công thức, giải thích Việt – Anh, lỗi sai phổ biến và 5 dạng bài tập tương tác.</p>
           </div>
+          <span class="badge badge-jade mono-num">Đã hoàn thành ${(st.grammarCompleted || []).length} / ${list.length}</span>
         </div>
 
         <div class="card" style="padding:14px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -74,35 +64,33 @@ window.QGrammarReadingWriting = (function () {
               <option value="all" ${grLevelFilter === "all" ? "selected" : ""}>Tất cả cấp độ (${list.length} chuyên đề)</option>
               ${[1, 2, 3, 4, 5, 6].map((lv) => `<option value="${lv}" ${String(grLevelFilter) === String(lv) ? "selected" : ""}>HSK ${lv}</option>`).join("")}
             </select>
-            <input class="input-field" id="gr-search-inp" value="${QCore.escapeHtml(grSearchQuery)}" placeholder="🔍 Tìm cấu trúc ngữ pháp (vd: 是, 把, 被, 虽然, 得...)" style="max-width:340px;">
+            <input class="input-field" id="gr-search-inp" value="${QCore.escapeHtml(grSearchQuery)}" placeholder="Tìm cấu trúc ngữ pháp (vd: 是, 把, 被, 虽然, 得...)" style="max-width:340px;">
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--primary);">
-            ✅ Đã hoàn thành: ${(st.grammarCompleted || []).length} / ${list.length} chuyên đề
-          </div>
+          <span style="font-size:12.5px;color:var(--text-muted);" class="mono-num">Hiển thị ${filtered.length} chuyên đề</span>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        <div class="lesson-list-grid">
           ${filtered.map((g) => {
             const isDone = st.grammarCompleted.includes(g.id) || (extProg.completedIds || []).includes(g.id);
             const best = (extProg.scoresById && extProg.scoresById[g.id]) || (isDone ? 95 : null);
             return `
-              <div class="card" data-open-gr-card="${QCore.escapeHtml(g.id)}" style="padding:20px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-color:${isDone ? "var(--primary)" : "var(--border-color)"};">
+              <div class="card card-interactive" data-open-gr-card="${QCore.escapeHtml(g.id)}" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-color:${isDone ? "var(--primary)" : "var(--border-color)"};">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
                     <div style="display:flex;gap:6px;align-items:center;">
                       ${renderHskBadge(g.hsk_level)}
-                      <span class="badge badge-amber">${QCore.escapeHtml(g.topic || "Ngữ pháp HSK")}</span>
+                      <span class="badge">${QCore.escapeHtml(g.topic || "Ngữ pháp HSK")}</span>
                     </div>
-                    ${isDone ? `<span style="font-size:12px;font-weight:700;color:var(--primary);">✅ Đã học (${best}%)</span>` : `<span style="font-size:12px;color:var(--text-muted);">5 dạng bài tập</span>`}
+                    ${isDone ? `<span class="badge badge-jade mono-num">${best}%</span>` : `<span style="font-size:12px;color:var(--text-muted);">5 bài tập</span>`}
                   </div>
-                  <h3 style="margin:0 0 8px;font-size:17px;line-height:1.4;">${QCore.escapeHtml(g.title)}</h3>
-                  <div class="card-subtle" style="padding:8px 10px;font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:8px;">
-                    📐 ${QCore.escapeHtml(g.formula)}
+                  <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;line-height:1.4;">${QCore.escapeHtml(g.title)}</h3>
+                  <div class="card-subtle" style="padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--primary);margin-bottom:8px;">
+                    ${QCore.escapeHtml(g.formula)}
                   </div>
-                  <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.5;">${QCore.escapeHtml((g.explainVi || "").slice(0, 115))}...</p>
+                  <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.55;">${QCore.escapeHtml((g.explainVi || "").slice(0, 115))}...</p>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border-color);font-size:12.5px;">
-                  <span style="color:var(--text-muted);">5 bài tập • 📦 Thư viện mở rộng</span>
+                  <span style="color:var(--text-muted);">Thư viện ngữ pháp</span>
                   <strong style="color:var(--primary);">Mở chuyên đề →</strong>
                 </div>
               </div>
@@ -505,8 +493,8 @@ window.QGrammarReadingWriting = (function () {
             <span class="badge badge-jade">🎙️ External Speaking Library</span>
             <span class="badge badge-blue">Độc lập hoàn toàn với AI PDF HSK 3.0</span>
           </div>
-          <h2 style="margin:0;">🎙️ Speaking — Thư Viện Luyện Nói & Phản Xạ Giao Tiếp</h2>
-          <p style="margin:4px 0 0;">4 chế độ thực hành: Luyện hội thoại, Trả lời câu hỏi, Mô phỏng tình huống và Phản xạ giao tiếp với nhận diện giọng nói & AI sửa lỗi.</p>
+          <h2 style="margin:0;">Luyện Nói &amp; Phản Xạ Giao Tiếp</h2>
+          <p style="margin:4px 0 0;">4 chế độ thực hành: Luyện hội thoại, Trả lời câu hỏi, Mô phỏng tình huống và Phản xạ giao tiếp với nhận diện giọng nói &amp; AI sửa lỗi.</p>
         </div>
         <div class="tabs-bar" style="flex-wrap:wrap;">
           ${SPEAKING_MODES.map((m) => `<button class="tab-pill ${spkMode === m.id ? "active" : ""}" data-spkmode="${m.id}">${m.label}</button>`).join("")}
@@ -539,9 +527,9 @@ window.QGrammarReadingWriting = (function () {
                 </div>
                 ${m.role === "ai" && spkShowTrans ? `<div style="font-size:13px;margin-top:4px;opacity:0.88;">🇻🇳 ${QCore.escapeHtml(m.vietnamese || "")}<br>🇬🇧 ${QCore.escapeHtml(m.english || "")}</div>` : ""}
                 ${m.feedback ? `
-                  <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.18);font-size:12.5px;">
-                    <div><strong>👩‍🏫 Nhận xét câu nói của bạn:</strong> ${QCore.escapeHtml(m.feedback.comment)}</div>
-                    <div>✨ Cách diễn đạt tự nhiên hơn: <strong>${QCore.escapeHtml(m.feedback.betterExpression)}</strong> (${QCore.escapeHtml(m.feedback.betterPinyin)})</div>
+                  <div style="margin-top:8px;padding:10px 12px;border-radius:var(--radius-xs);background:var(--bg-subtle);border:1px solid var(--border-color);font-size:12.5px;">
+                    <div><strong>Nhận xét câu nói:</strong> ${QCore.escapeHtml(m.feedback.comment)}</div>
+                    <div style="margin-top:3px;color:var(--primary);">Cách diễn đạt tự nhiên hơn: <strong>${QCore.escapeHtml(m.feedback.betterExpression)}</strong> (${QCore.escapeHtml(m.feedback.betterPinyin)})</div>
                   </div>
                 ` : ""}
               </div>
@@ -730,14 +718,10 @@ window.QGrammarReadingWriting = (function () {
       container.innerHTML = `
         <div class="page-header">
           <div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
-              <span class="badge badge-jade">📰 External Reading Library</span>
-              <span class="badge badge-blue">Độc lập hoàn toàn với AI PDF HSK 3.0</span>
-            </div>
-            <h2 style="margin:0;">Reading — Đọc hiểu học thuật & Đời sống (HSK 1 – HSK 6)</h2>
-            <p style="margin:4px 0 0;">Thư viện bài đọc mở rộng đa chủ đề: Trường học, Đời sống, Văn hóa Trung Quốc, Công nghệ & AI, Công việc, Du lịch, Xã hội, Khoa học.</p>
+            <h2>Đọc Hiểu Học Thuật &amp; Đời Sống (HSK 1 – HSK 6)</h2>
+            <p>Thư viện bài đọc mở rộng đa chủ đề: Trường học, Đời sống, Văn hóa Trung Quốc, Công nghệ &amp; AI, Công việc, Du lịch, Xã hội và Khoa học.</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="rd-goto-my-materials">Bắt đầu đọc tài liệu của tôi →</button>
+          <button class="btn btn-primary btn-sm" id="rd-goto-my-materials">Đọc tài liệu của tôi →</button>
         </div>
 
         <!-- Filter & Search Bar -->
@@ -751,15 +735,13 @@ window.QGrammarReadingWriting = (function () {
               <option value="all" ${rdTopicFilter === "all" ? "selected" : ""}>Tất cả chủ đề (${passages.length} bài)</option>
               ${topics.map((tp) => `<option value="${QCore.escapeHtml(tp)}" ${rdTopicFilter === tp ? "selected" : ""}>${QCore.escapeHtml(tp)}</option>`).join("")}
             </select>
-            <input class="input-field" id="rd-search-inp" value="${QCore.escapeHtml(rdSearchQuery)}" placeholder="🔍 Tìm bài đọc theo tên, chủ đề..." style="max-width:280px;">
+            <input class="input-field" id="rd-search-inp" value="${QCore.escapeHtml(rdSearchQuery)}" placeholder="Tìm bài đọc theo tên, chủ đề..." style="max-width:280px;">
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--primary);">
-            ✅ Đã đọc: ${(st.readingCompleted || []).length} / ${passages.length} bài
-          </div>
+          <span class="badge badge-jade mono-num">Đã đọc ${(st.readingCompleted || []).length} / ${passages.length} bài</span>
         </div>
 
-        <!-- QEnglish-style 3-Column Reading Cards Grid -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;">
+        <!-- Reading Cards Grid -->
+        <div class="lesson-list-grid">
           ${filtered.map((p) => {
             const isDone = st.readingCompleted.includes(p.id) || (extProg.completedIds || []).includes(p.id);
             const bestScore = (extProg.scoresById && extProg.scoresById[p.id]) || (isDone ? 100 : null);
@@ -1359,18 +1341,20 @@ window.QGrammarReadingWriting = (function () {
     const transLessons = window.QCHINESE_TRANSLATION_LESSONS || [];
     const tState = getTransState();
 
-    // Top Switcher Bar (Matches QEnglish Screenshot 3 & 4!)
+    // Top Switcher Bar
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     const topHubBar = `
-      <div class="card" style="padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-        <div class="tabs-bar" style="flex-wrap:wrap;">
-          <button class="tab-pill ${wrHubMode === "translation" ? "active" : ""}" data-wrhub="translation">🔄 Luyện Dịch Việt – Trung (${transLessons.length} Bài HSK 1–6)</button>
-          <button class="tab-pill ${wrHubMode === "studio" ? "active" : ""}" data-wrhub="studio">✍️ Writing Studio (Đoạn văn / Tự nộp bài)</button>
-          <button class="tab-pill ${wrHubMode === "hanzi" ? "active" : ""}" data-wrhub="hanzi">🖌️ Viết chữ Hán theo nét</button>
+      <div class="page-header" style="margin-bottom:18px;">
+        <div>
+          <h2>Luyện Viết &amp; Dịch Việt – Trung</h2>
+          <p>${wrHubMode === "translation"
+            ? "Lộ trình HSK 1–6 · Chia đôi màn hình · Tự động lưu nháp · AI chấm 10 tiêu chí."
+            : "Writing Studio · Chấm bài tự do và luyện đoạn văn theo chủ đề HSK."}</p>
         </div>
-        <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;">
-          ${wrHubMode === "translation"
-            ? "Lộ trình HSK 1–6 • Chia đôi màn hình • Tự động lưu nháp • AI chấm 10 tiêu chí"
-            : "Writing Studio • Chấm bài tự do & Đoạn văn theo chủ đề HSK"}
+        <div class="tabs-bar" style="flex-wrap:wrap;">
+          <button class="tab-pill ${wrHubMode === "translation" ? "active" : ""}" data-wrhub="translation">Luyện Dịch Việt – Trung (${transLessons.length})</button>
+          <button class="tab-pill ${wrHubMode === "studio" ? "active" : ""}" data-wrhub="studio">Writing Studio</button>
+          <button class="tab-pill ${wrHubMode === "hanzi" ? "active" : ""}" data-wrhub="hanzi">Viết nét chữ Hán</button>
         </div>
       </div>
     `;
@@ -1436,12 +1420,12 @@ window.QGrammarReadingWriting = (function () {
 
             <select class="select-field" id="tr-filter-mode">
               <option value="all" ${transModeFilter === "all" ? "selected" : ""}>Tất cả chế độ luyện dịch</option>
-              <option value="paragraph" ${transModeFilter === "paragraph" ? "selected" : ""}>📄 Dịch đoạn văn</option>
-              <option value="sentence" ${transModeFilter === "sentence" ? "selected" : ""}>📝 Dịch câu ngắn</option>
-              <option value="weakness" ${transModeFilter === "weakness" ? "selected" : ""}>🎯 Luyện dịch theo lỗi sai trước đó (< 8.5đ)</option>
+              <option value="paragraph" ${transModeFilter === "paragraph" ? "selected" : ""}>Dịch đoạn văn</option>
+              <option value="sentence" ${transModeFilter === "sentence" ? "selected" : ""}>Dịch câu ngắn</option>
+              <option value="weakness" ${transModeFilter === "weakness" ? "selected" : ""}>Luyện lại bài điểm &lt; 8.5</option>
             </select>
 
-            <input class="input-field" id="tr-search-inp" value="${QCore.escapeHtml(transSearchQuery)}" placeholder="🔍 Tìm bài theo số, tiêu đề hoặc trọng tâm ngữ pháp...">
+            <input class="input-field" id="tr-search-inp" value="${QCore.escapeHtml(transSearchQuery)}" placeholder="Tìm bài theo số, tiêu đề hoặc ngữ pháp...">
 
             <select class="select-field" id="tr-pick-lesson">
               ${activeList.map((l) => {
@@ -1478,8 +1462,8 @@ window.QGrammarReadingWriting = (function () {
             <div class="card-subtle" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--border-color);">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                  <span style="font-size:12.5px;font-weight:800;color:#06b6d4;letter-spacing:0.4px;">🌐 TIẾNG VIỆT — ĐỀ BÀI GỐC</span>
-                  <span style="font-size:12px;color:var(--text-muted);">${viWords} từ • ${viSents} câu</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--primary);letter-spacing:0.04em;text-transform:uppercase;">Tiếng Việt · Đề bài gốc</span>
+                  <span style="font-size:12px;color:var(--text-muted);" class="mono-num">${viWords} từ · ${viSents} câu</span>
                 </div>
                 <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Hãy dịch đoạn văn sau sang tiếng Trung Giản thể:</div>
                 <div style="font-size:17.5px;line-height:1.85;font-weight:600;color:var(--text-main);padding:14px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-color);">
@@ -1489,14 +1473,14 @@ window.QGrammarReadingWriting = (function () {
 
               <div style="margin-top:14px;">
                 <button class="btn btn-outline btn-sm" id="tr-tog-hint">
-                  ${showTransVocabHint ? "🙈 Ẩn gợi ý từ vựng" : "💡 Xem gợi ý từ vựng & cấu trúc (Không lộ đáp án)"}
+                  ${ic("info", 13)} ${showTransVocabHint ? "Ẩn gợi ý từ vựng" : "Xem gợi ý từ vựng & cấu trúc (Không lộ đáp án)"}
                 </button>
                 ${showTransVocabHint ? `
-                  <div style="margin-top:10px;padding:12px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border-color);font-size:13px;">
-                    <strong style="display:block;margin-bottom:6px;color:var(--primary);">🔑 Từ vựng gợi ý cho bài này:</strong>
+                  <div style="margin-top:10px;padding:12px;border-radius:var(--radius-sm);background:var(--bg-surface);border:1px solid var(--border-color);font-size:13px;">
+                    <strong style="display:block;margin-bottom:6px;color:var(--primary);">Từ vựng gợi ý cho bài này:</strong>
                     <div style="display:flex;flex-wrap:wrap;gap:6px;">
                       ${(lesson.keyVocab || []).map((kv) => `
-                        <span class="badge badge-blue" style="font-size:12.5px;padding:5px 9px;">
+                        <span class="badge badge-blue" style="font-size:12.5px;padding:4px 8px;">
                           <strong class="hanzi-text">${QCore.escapeHtml(kv.hanzi)}</strong> (${QCore.escapeHtml(kv.pinyin)}): ${QCore.escapeHtml(kv.vi)}
                         </span>
                       `).join("")}
@@ -1507,40 +1491,40 @@ window.QGrammarReadingWriting = (function () {
             </div>
 
             <!-- RIGHT PANE: CHINESE WRITING (NHẬP BẢN DỊCH CỦA BẠN) -->
-            <div class="card-subtle" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--primary);">
+            <div class="card-subtle" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--primary-border);">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                  <span style="font-size:12.5px;font-weight:800;color:var(--primary);letter-spacing:0.4px;">✍️ CHINESE WRITING — NHẬP BẢN DỊCH CỦA BẠN</span>
-                  <span id="tr-char-counter" style="font-size:12px;color:var(--text-muted);">${zhChars} chữ • ${zhSents} câu</span>
+                  <span style="font-size:12px;font-weight:700;color:var(--primary);letter-spacing:0.04em;text-transform:uppercase;">Chinese Writing · Nhập bản dịch của bạn</span>
+                  <span id="tr-char-counter" style="font-size:12px;color:var(--text-muted);" class="mono-num">${zhChars} chữ · ${zhSents} câu</span>
                 </div>
                 <textarea
                   class="textarea-field hanzi-text"
                   id="tr-user-zh"
                   rows="5"
                   data-pinyin-ime="true"
-                  style="font-size:19px;line-height:1.75;margin-bottom:10px;"
-                  placeholder="请在这里输入你的中文翻译... (Nhập bản dịch bằng chữ Hán Giản thể — gõ Pinyin tự động hiện thanh chọn chữ Hán)"
+                  style="font-size:19px;line-height:1.8;margin-bottom:10px;"
+                  placeholder="请在这里输入你的中文翻译... (Nhập chữ Hán Giản thể — gõ Pinyin tự động gợi ý)"
                 >${QCore.escapeHtml(savedDraft)}</textarea>
 
                 <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">
-                  Có thể nhập thêm Pinyin (tùy chọn):
+                  Nhập thêm Pinyin (tùy chọn)
                 </label>
                 <input
                   class="input-field pinyin-text"
                   id="tr-user-py"
                   data-pinyin-ime="true"
                   data-pinyin-mode="pinyin-only"
-                  placeholder="Tùy chọn: Nhập Pinyin của đoạn dịch (vd: Jīntiān wǒ zǎoshang qī diǎn dào xuéxiào...)"
+                  placeholder="Tùy chọn: Jīntiān wǒ zǎoshang qī diǎn dào xuéxiào..."
                   style="font-size:13.5px;margin-bottom:12px;"
                 />
               </div>
 
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border-color);">
-                <span id="tr-draft-status" style="font-size:12px;color:var(--text-muted);">💾 Tự động lưu nháp khi bạn gõ</span>
+                <span id="tr-draft-status" style="font-size:12px;color:var(--text-muted);">Tự động lưu nháp khi bạn gõ</span>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button class="btn btn-outline btn-sm" id="tr-clear-draft">🔄 Xóa nháp</button>
-                  <button class="btn btn-soft btn-sm" id="tr-listen-mine">🔊 Nghe bài của tôi</button>
-                  <button class="btn btn-primary" id="tr-submit-ai">🤖 AI chấm bài</button>
+                  <button class="btn btn-outline btn-sm" id="tr-clear-draft">${ic("refresh", 13)} Xóa nháp</button>
+                  <button class="btn btn-soft btn-sm" id="tr-listen-mine">${ic("volume", 13)} Nghe bài của tôi</button>
+                  <button class="btn btn-primary btn-sm" id="tr-submit-ai">${ic("aiTutor", 14)} AI chấm bài</button>
                 </div>
               </div>
             </div>

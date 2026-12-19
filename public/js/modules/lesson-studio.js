@@ -52,10 +52,14 @@ window.QLessonStudio = (function () {
     { id: "grammar", label: "🧩 Grammar" }
   ];
 
+  function ic(name, size = 15) {
+    return window.QIcons ? QIcons.svg(name, size) : "";
+  }
+
   function sourceTagBadge(tag) {
-    if (tag === "extracted_from_pdf") return `<span class="badge badge-jade">📄 Trích xuất từ giáo trình / MP3 gốc</span>`;
-    if (tag === "ai_explained") return `<span class="badge badge-blue">💡 AI giải thích</span>`;
-    return `<span class="badge badge-amber">✨ AI tạo thêm (theo chuẩn bài học)</span>`;
+    if (tag === "extracted_from_pdf") return `<span class="badge badge-jade">${ic("aiPdf", 12)} Tài liệu / MP3 gốc</span>`;
+    if (tag === "ai_explained") return `<span class="badge badge-blue">${ic("info", 12)} AI giải thích</span>`;
+    return `<span class="badge badge-amber">${ic("sparkle", 12)} AI tạo thêm theo bài học</span>`;
   }
 
   async function renderLessons(container, params = {}) {
@@ -371,57 +375,57 @@ window.QLessonStudio = (function () {
     const rdFocus = (!vi && ex.focusReason_en) ? ex.focusReason_en : (ex.focusReason || "");
 
     stage.innerHTML = `
-      <div class="grid-2" style="align-items:start;gap:16px;">
+      <div class="grid-2" style="align-items:start;gap:20px;">
         <!-- LEFT PANE: Chinese Passage + Line-Aligned Pinyin, English & Vietnamese -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <div>
               ${sourceTagBadge(ex.sourceTag)}
-              <h3 style="margin:6px 0 0;font-size:17px;">${QCore.escapeHtml(rdTitle)}</h3>
+              <h3 style="margin:8px 0 0;font-size:17.5px;font-weight:700;letter-spacing:-0.01em;">${QCore.escapeHtml(rdTitle)}</h3>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn ${showPinyin ? "btn-primary" : "btn-outline"} btn-sm" id="lrd-py">ā Pinyin</button>
-              <button class="btn ${showEn ? "btn-primary" : "btn-outline"} btn-sm" id="lrd-en">🇬🇧 English</button>
-              <button class="btn ${showVi ? "btn-primary" : "btn-outline"} btn-sm" id="lrd-vi">🇻🇳 Dịch Việt</button>
-              <button class="btn btn-soft btn-sm" id="lrd-speak">🔊 ${vi ? "Nghe đọc" : "Listen"}</button>
+              <button class="btn ${showPinyin ? "btn-primary" : "btn-outline"} btn-sm" id="lrd-py">Pinyin</button>
+              <button class="btn ${showEn ? "btn-primary" : "btn-outline"} btn-sm" id="lrd-en">English</button>
+              <button class="btn ${showVi ? "btn-primary" : "btn-outline"} btn-sm" id="lrd-vi">Tiếng Việt</button>
+              <button class="btn btn-soft btn-sm" id="lrd-speak">${ic("volume", 14)} ${vi ? "Nghe đọc" : "Listen"}</button>
             </div>
           </div>
 
-          ${rdFocus ? `<div class="vi-hint-banner" style="margin-bottom:10px;"><span>🎯</span><div>${QCore.escapeHtml(rdFocus)}</div></div>` : ""}
+          ${rdFocus ? `<div class="vi-hint-banner" style="margin-bottom:12px;"><span>${ic("info", 15)}</span><div>${QCore.escapeHtml(rdFocus)}</div></div>` : ""}
 
-          <div class="card-subtle hanzi-text" style="font-size:21px;line-height:2.0;white-space:pre-line;margin-bottom:12px;">${QCore.escapeHtml(ex.chinese)}</div>
+          <div class="reading-passage-box hanzi-text">${QCore.escapeHtml(ex.chinese)}</div>
 
           ${showPinyin && alignedPinyin ? `
-            <div class="card-subtle" style="margin-bottom:10px;border-left:3px solid var(--primary);">
-              <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.4px;">ā Pinyin</div>
-              <div class="pinyin-text" style="font-size:14.5px;color:var(--primary);line-height:1.9;white-space:pre-line;margin-top:6px;">${QCore.escapeHtml(alignedPinyin)}</div>
+            <div class="card-subtle" style="margin-bottom:10px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Pinyin</div>
+              <div class="pinyin-text" style="font-size:14.5px;color:var(--primary);line-height:1.85;white-space:pre-line;margin-top:6px;">${QCore.escapeHtml(alignedPinyin)}</div>
             </div>
           ` : ""}
 
           ${showEn && alignedEn ? `
-            <div class="card-subtle" style="margin-bottom:10px;border-left:3px solid #3b82f6;">
-              <div style="font-size:12.5px;font-weight:700;color:var(--text-main);">🇬🇧 English Translation:</div>
-              <div style="font-size:13.5px;color:var(--text-secondary);line-height:1.85;white-space:pre-line;margin-top:6px;">${QCore.escapeHtml(alignedEn)}</div>
+            <div class="card-subtle" style="margin-bottom:10px;">
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">English Translation</div>
+              <div style="font-size:13.5px;color:var(--text-secondary);line-height:1.8;white-space:pre-line;margin-top:6px;">${QCore.escapeHtml(alignedEn)}</div>
             </div>
           ` : ""}
 
           ${showVi && alignedVi ? `
-            <div class="card-subtle" style="font-size:13.5px;color:var(--text-secondary);border-left:3px solid var(--accent-amber);">
-              <div style="font-size:12.5px;font-weight:700;color:var(--text-main);">🇻🇳 Bản dịch tham khảo:</div>
-              <div style="line-height:1.85;white-space:pre-line;margin-top:6px;">${QCore.escapeHtml(alignedVi)}</div>
+            <div class="card-subtle" style="font-size:13.5px;color:var(--text-secondary);">
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;">Bản dịch tiếng Việt</div>
+              <div style="line-height:1.8;white-space:pre-line;margin-top:6px;">${QCore.escapeHtml(alignedVi)}</div>
             </div>
           ` : ""}
         </div>
 
         <!-- RIGHT PANE: 5 Diverse Questions (Default ZH–EN, toggleable to ZH–VI) -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <h3 style="margin:0;font-size:16.5px;">📝 ${vi ? `Câu hỏi Đọc hiểu (${(ex.questions || []).length} câu)` : `Reading Questions (${(ex.questions || []).length})`}</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border-color);">
+            <h3 style="margin:0;font-size:16px;">${vi ? `Câu hỏi Đọc hiểu (${(ex.questions || []).length} câu)` : `Reading Questions (${(ex.questions || []).length})`}</h3>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" id="lrd-q-lang" title="Switch question language (ZH-EN / ZH-VI)">
-                ${vi ? "🌐 Switch to ZH–EN" : "🇻🇳 Đổi sang Trung–Việt"}
+                ${ic("globe", 13)} ${vi ? "Switch to ZH–EN" : "Đổi sang Trung–Việt"}
               </button>
-              ${prog ? `<span class="badge badge-jade">${vi ? `Điểm cao nhất: ${prog.bestScore}/100 · ${prog.attempts} lần` : `Best: ${prog.bestScore}/100 · ${prog.attempts}x`}</span>` : ""}
+              ${prog ? `<span class="badge badge-jade mono-num">${vi ? `Cao nhất: ${prog.bestScore}/100 · ${prog.attempts} lần` : `Best: ${prog.bestScore}/100 · ${prog.attempts}x`}</span>` : ""}
             </div>
           </div>
 
@@ -429,14 +433,14 @@ window.QLessonStudio = (function () {
             ${(ex.questions || []).map((q, qi) => {
               const qf = pickQuestionFields(q);
               return `
-              <div class="card-subtle" style="padding:12px;" data-qidx="${qi}">
-                <div style="font-weight:700;font-size:14px;margin-bottom:8px;">${vi ? `Câu ${qi + 1}.` : `Question ${qi + 1}.`} ${QCore.escapeHtml(qf.text)}</div>
+              <div class="card-subtle" data-qidx="${qi}">
+                <div style="font-weight:600;font-size:14px;margin-bottom:10px;line-height:1.5;">${vi ? `Câu ${qi + 1}.` : `Question ${qi + 1}.`} ${QCore.escapeHtml(qf.text)}</div>
                 ${q.type === "fill" ? `
                   <input class="input-field hanzi-text" id="lrd-ans-${qi}" data-pinyin-ime="true" placeholder="${vi ? "Nhập đáp án chữ Hán Giản thể..." : "Type Simplified Chinese answer..."}" />
                 ` : `
                   <div style="display:flex;flex-direction:column;gap:6px;">
                     ${qf.options.map((opt) => `
-                      <label style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border-color);border-radius:8px;cursor:pointer;background:var(--bg-surface);font-size:13.5px;">
+                      <label class="quiz-option-row">
                         <input type="radio" name="lrd_q_${qi}" value="${QCore.escapeHtml(opt)}" />
                         <span>${QCore.escapeHtml(opt)}</span>
                       </label>
@@ -450,8 +454,8 @@ window.QLessonStudio = (function () {
           </div>
 
           <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" id="lrd-submit">✅ ${vi ? "Nộp bài và nhận kết quả" : "Submit & Grade"}</button>
-            <button class="btn btn-outline btn-sm" id="lrd-retry">🔄 ${vi ? "Làm lại" : "Retry"}</button>
+            <button class="btn btn-primary" id="lrd-submit">${ic("check", 15)} ${vi ? "Nộp bài và nhận kết quả" : "Submit & Grade"}</button>
+            <button class="btn btn-outline btn-sm" id="lrd-retry">${ic("refresh", 14)} ${vi ? "Làm lại" : "Retry"}</button>
           </div>
 
           <div id="lrd-summary" style="margin-top:14px;"></div>
@@ -571,12 +575,19 @@ window.QLessonStudio = (function () {
   }
 
   function resolveMp3Src(ex) {
+    if (ex.audioUrl && String(ex.audioUrl).startsWith("/api/pdf/audio")) {
+      return QCore.resolveApiUrl(ex.audioUrl);
+    }
     if (ex.audioFile) {
+      const hskLvl = Number(ex.hskLevel || (activeCourse && activeCourse.hskLevel) || 1);
+      if (hskLvl >= 2 && ex.audioUrl) {
+        return QCore.resolveApiUrl(ex.audioUrl);
+      }
       const isFileProto = typeof window !== "undefined" && window.location && window.location.protocol === "file:";
-      if (isFileProto) return `public/audio/hsk1/${ex.audioFile}`;
+      if (isFileProto) return `public/audio/hsk${hskLvl}/${ex.audioFile}`;
       const isLocal = typeof window !== "undefined" && window.location && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || "");
-      if (isLocal) return `/audio/hsk1/${ex.audioFile}`;
-      return `https://q-chinese.vercel.app/audio/hsk1/${ex.audioFile}`;
+      if (isLocal) return `/audio/hsk${hskLvl}/${ex.audioFile}`;
+      return `https://q-chinese.vercel.app/audio/hsk${hskLvl}/${ex.audioFile}`;
     }
     if (ex.audioUrl) return QCore.resolveApiUrl(ex.audioUrl);
     if (ex.staticAudioUrl) return ex.staticAudioUrl;
@@ -596,29 +607,30 @@ window.QLessonStudio = (function () {
     const isAsrVerified = ex.transcriptSource === "audio_asr_verified";
 
     stage.innerHTML = `
-      <div class="card" style="padding:20px;">
-        <!-- Header matching QEnglish Screenshot 5 -->
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-color);">
           <div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
               ${sourceTagBadge(ex.sourceTag)}
-              <span class="badge badge-blue">📖 ${vi ? `Nguồn PDF (Tr.${lesson.sourcePage || 1})` : `PDF Source (P.${lesson.sourcePage || 1})`}</span>
+              <span class="badge badge-blue">HSK ${activeCourse ? activeCourse.hskLevel : 1} · Lesson ${lesson.lessonNum}</span>
+              <span class="badge">${vi ? `Trang PDF ~${lesson.sourcePage || 1}` : `PDF P.${lesson.sourcePage || 1}`}</span>
             </div>
-            <h3 style="margin:4px 0 0;font-size:18.5px;">🎧 [Listening – HSK ${activeCourse ? activeCourse.hskLevel : 1} – Lesson ${lesson.lessonNum}] ${QCore.escapeHtml(vi && ex.title_vi ? ex.title_vi : ex.title)}</h3>
+            <h3 style="margin:0;font-size:18px;font-weight:700;letter-spacing:-0.01em;">${QCore.escapeHtml(vi && ex.title_vi ? ex.title_vi : ex.title)}</h3>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" id="llis-q-lang">${vi ? "🌐 Switch to ZH–EN" : "🇻🇳 Đổi sang Trung–Việt"}</button>
+            <button class="btn btn-outline btn-sm" id="llis-q-lang">${ic("globe", 13)} ${vi ? "Switch to ZH–EN" : "Đổi sang Trung–Việt"}</button>
           </div>
         </div>
 
-        <!-- QEnglish-style Rich Audio Player Box -->
-        <div style="padding:16px 18px;border-radius:16px;background:rgba(16,185,129,0.08);border:1.5px solid rgba(16,185,129,0.35);margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;">
-            <span style="font-weight:800;color:var(--primary);">
-              🎧 ${mp3Src ? `Audio bản xứ gốc: <code style="color:var(--text-main);font-weight:700;">${QCore.escapeHtml(trackName)}</code>` : "Audio bài học (Putonghua TTS)"}
+        <!-- Studio-Grade Audio Deck -->
+        <div class="audio-deck">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;">
+            <span style="font-weight:700;color:var(--text-main);display:inline-flex;align-items:center;gap:7px;">
+              ${ic("listening", 15)}
+              ${mp3Src ? `Audio giáo trình gốc: <code>${QCore.escapeHtml(trackName)}</code>` : "Audio bài học (Putonghua TTS)"}
             </span>
-            <span id="ls-audio-status" style="font-size:12px;font-weight:700;color:#10b981;">
-              ✅ Audio Ready · Sẵn sàng phát giọng bản xứ
+            <span id="ls-audio-status" class="badge badge-jade">
+              Sẵn sàng phát giọng bản xứ
             </span>
           </div>
 
@@ -626,14 +638,14 @@ window.QLessonStudio = (function () {
             <audio id="ls-mp3-player" preload="metadata" src="${QCore.escapeHtml(mp3Src)}" style="display:none;"></audio>
           ` : ""}
 
-          <!-- Custom Interactive Control Bar (Play/Pause, Time, Draggable Seek Slider, Volume) -->
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-color);margin-bottom:12px;">
-            <button type="button" class="btn btn-primary btn-sm" id="ls-play-pause" style="border-radius:999px;min-width:42px;height:36px;padding:0 12px;font-size:14px;">
+          <!-- Transport Bar -->
+          <div class="audio-deck-bar">
+            <button type="button" class="btn btn-primary audio-play-btn" id="ls-play-pause" aria-label="Phát hoặc tạm dừng">
               ▶
             </button>
 
-            <div style="font-family:monospace;font-size:13.5px;font-weight:700;color:var(--text-main);min-width:95px;text-align:center;">
-              <span id="ls-time-curr">00:00</span> / <span id="ls-time-dur">01:28</span>
+            <div class="mono-num" style="font-size:13px;font-weight:600;color:var(--text-main);min-width:94px;text-align:center;">
+              <span id="ls-time-curr">00:00</span> / <span id="ls-time-dur">--:--</span>
             </div>
 
             <input
@@ -644,11 +656,11 @@ window.QLessonStudio = (function () {
               step="0.1"
               value="0"
               aria-label="Thanh tiến trình âm thanh"
-              style="flex:1;min-width:140px;accent-color:var(--primary);cursor:pointer;height:6px;"
+              style="flex:1;min-width:140px;cursor:pointer;height:6px;"
             />
 
             <div style="display:flex;align-items:center;gap:6px;">
-              <button type="button" class="btn btn-outline btn-sm" id="ls-mute-btn" style="padding:4px 8px;border:none;font-size:15px;" title="Bật/Tắt tiếng">🔊</button>
+              <button type="button" class="icon-btn" id="ls-mute-btn" style="padding:0 8px;height:30px;" title="Bật/Tắt tiếng">🔊</button>
               <input
                 type="range"
                 id="ls-vol-slider"
@@ -657,108 +669,110 @@ window.QLessonStudio = (function () {
                 step="0.05"
                 value="1"
                 aria-label="Điều chỉnh âm lượng"
-                style="width:72px;accent-color:var(--primary);cursor:pointer;height:5px;"
+                style="width:72px;cursor:pointer;height:5px;"
               />
             </div>
           </div>
 
-          <!-- Rewind -5s & 5 Speed Controls (0.75x, 1.0x, 1.25x, 1.5x, 2.0x) -->
+          <!-- Rewind & Speed Controls -->
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" id="ls-rewind-5" style="font-weight:700;">
-                ⏪ -5s (-5 giây)
+              <button type="button" class="btn btn-outline btn-sm" id="ls-rewind-5">
+                ${ic("rewind", 13)} -5s
               </button>
-              ${[0.75, 1.0, 1.25, 1.5, 2.0].map((spd) => `
-                <button
-                  type="button"
-                  class="btn ${lisPlaybackRate === spd ? "btn-primary" : "btn-outline"} btn-sm"
-                  data-lspd="${spd}"
-                  style="font-weight:700;min-width:54px;"
-                >${spd}x</button>
-              `).join("")}
+              <div class="tabs-bar" style="padding:2px;">
+                ${[0.75, 1.0, 1.25, 1.5, 2.0].map((spd) => `
+                  <button
+                    type="button"
+                    class="btn ${lisPlaybackRate === spd ? "btn-primary" : "btn-outline"} btn-sm mono-num"
+                    data-lspd="${spd}"
+                    style="min-width:48px;border:none;"
+                  >${spd}x</button>
+                `).join("")}
+              </div>
             </div>
             <span style="font-size:12px;color:var(--text-muted);">
-              Tốc độ hiện tại: <strong id="ls-rate-label" style="color:var(--primary);">${lisPlaybackRate}x</strong>
+              Tốc độ: <strong id="ls-rate-label" class="mono-num" style="color:var(--primary);">${lisPlaybackRate}x</strong>
             </span>
           </div>
         </div>
 
-        <!-- Collapsible Transcript / Phụ đề Box right below the Audio Player -->
-        <div style="margin-bottom:16px;border-radius:14px;border:1px solid var(--border-color);background:var(--bg-subtle);overflow:hidden;">
+        <!-- Collapsible Transcript Drawer -->
+        <div style="margin-bottom:16px;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:var(--bg-subtle);overflow:hidden;">
           <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn ${lisTranscriptOpen ? "btn-primary" : "btn-outline"} btn-sm" id="ls-toggle-transcript" style="font-weight:700;">
-                📜 ${lisTranscriptOpen ? "ẨN PHỤ ĐỀ" : "HIỂN THỊ PHỤ ĐỀ"}
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn ${lisTranscriptOpen ? "btn-primary" : "btn-outline"} btn-sm" id="ls-toggle-transcript">
+                ${lisTranscriptOpen ? "Ẩn phụ đề" : "Hiển thị phụ đề"}
               </button>
-              <span style="font-size:12.5px;color:var(--text-secondary);font-weight:600;">
-                ${QCore.escapeHtml(ex.transcriptLabel || "Xem / Ẩn Transcript gốc từ bài học PDF")}
+              <span style="font-size:12.5px;color:var(--text-secondary);font-weight:500;">
+                ${QCore.escapeHtml(ex.transcriptLabel || "Xem / Ẩn Transcript của bài nghe")}
               </span>
             </div>
-            <span class="badge ${isAiTrans ? "badge-amber" : "badge-jade"}" style="font-size:11.5px;">
-              ${isAsrVerified ? "🎧 Phụ đề chuẩn khớp 100% Audio MP3 gốc" : (isAiTrans ? "🤖 Transcript AI tạo từ bài học (cho phép kiểm tra lại)" : "📄 Transcript từ giáo trình HSK 3.0")}
+            <span class="badge ${isAsrVerified ? "badge-jade" : (isAiTrans ? "badge-amber" : "badge-blue")}">
+              ${isAsrVerified ? "Phụ đề khớp 100% Audio gốc" : (isAiTrans ? "Transcript AI tạo từ bài học" : "Audio MP3 gốc HSK 3.0")}
             </span>
           </div>
 
           <div id="ls-transcript-body" style="display:${lisTranscriptOpen ? "block" : "none"};padding:14px;border-top:1px solid var(--border-color);max-height:360px;overflow-y:auto;background:var(--bg-surface);">
             ${tLines.length > 0 ? `
               <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
-                💡 Bấm vào từng câu bên dưới để phát âm thanh từ vị trí tương ứng. Khi audio chạy, câu đang phát sẽ tự động làm nổi bật:
+                Bấm vào từng câu bên dưới để phát âm thanh từ vị trí tương ứng.
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;" id="ls-transcript-list">
                 ${tLines.map((ln, lIdx) => `
                   <div
                     class="card-subtle ls-ts-row"
                     data-ts-idx="${lIdx}"
-                    style="padding:10px 12px;cursor:pointer;transition:all .18s ease;border-left:4px solid ${lisActiveLineIdx === lIdx ? "var(--primary)" : "transparent"};background:${lisActiveLineIdx === lIdx ? "rgba(16,185,129,0.12)" : "var(--bg-subtle)"};"
+                    style="padding:10px 14px;cursor:pointer;transition:background .15s ease, border-color .15s ease;border-color:${lisActiveLineIdx === lIdx ? "var(--primary)" : "var(--border-color)"};background:${lisActiveLineIdx === lIdx ? "var(--bg-accent-soft)" : "var(--bg-subtle)"};"
                   >
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
                       <div style="flex:1;min-width:200px;">
-                        <span style="font-weight:800;color:var(--primary);font-size:13.5px;margin-right:6px;">${QCore.escapeHtml(ln.speaker || `Câu ${lIdx + 1}`)}:</span>
-                        <span class="hanzi-text" style="font-size:18px;font-weight:700;">${QCore.escapeHtml(ln.chinese)}</span>
-                        ${ln.pinyin ? `<div class="pinyin-text" style="font-size:13.5px;color:var(--primary);margin-top:3px;">${QCore.escapeHtml(ln.pinyin)}</div>` : ""}
+                        <span style="font-weight:700;color:var(--primary);font-size:13px;margin-right:6px;">${QCore.escapeHtml(ln.speaker || `Câu ${lIdx + 1}`)}:</span>
+                        <span class="hanzi-text" style="font-size:17.5px;font-weight:600;">${QCore.escapeHtml(ln.chinese)}</span>
+                        ${ln.pinyin ? `<div class="pinyin-text" style="font-size:13px;color:var(--primary);margin-top:3px;">${QCore.escapeHtml(ln.pinyin)}</div>` : ""}
                       </div>
                       <div style="font-size:13px;color:var(--text-secondary);text-align:right;">
-                        ${ln.english ? `<div>🇬🇧 ${QCore.escapeHtml(ln.english)}</div>` : ""}
-                        ${ln.vietnamese ? `<div>🇻🇳 ${QCore.escapeHtml(ln.vietnamese)}</div>` : ""}
+                        ${ln.english ? `<div>${QCore.escapeHtml(ln.english)}</div>` : ""}
+                        ${ln.vietnamese ? `<div style="color:var(--text-main);font-weight:500;">${QCore.escapeHtml(ln.vietnamese)}</div>` : ""}
                       </div>
                     </div>
                   </div>
                 `).join("")}
               </div>
             ` : `
-              <div style="font-size:13.5px;color:var(--text-muted);">Chưa có dữ liệu phụ đề cho bài nghe này.</div>
+              <div style="font-size:13px;color:var(--text-muted);">Track audio MP3 gốc này chưa có bản phụ đề nguyên văn (ASR). Hãy nghe trực tiếp file audio gốc phía trên để luyện kỹ năng nghe tự nhiên.</div>
             `}
           </div>
         </div>
 
-        <div class="card-subtle" style="margin-bottom:14px;font-size:13.5px;">💡 ${QCore.escapeHtml(hintText)}</div>
+        <div class="card-subtle" style="margin-bottom:16px;font-size:13.5px;color:var(--text-secondary);">${QCore.escapeHtml(hintText)}</div>
 
         <div style="display:flex;flex-direction:column;gap:12px;">
           ${(ex.questions || []).map((q, qi) => {
             const qf = pickQuestionFields(q);
             return `
             <div class="card-subtle">
-              <div style="font-weight:700;margin-bottom:8px;">${vi ? `Câu ${qi + 1}.` : `Question ${qi + 1}.`} ${QCore.escapeHtml(qf.text)}</div>
+              <div style="font-weight:600;margin-bottom:10px;">${vi ? `Câu ${qi + 1}.` : `Question ${qi + 1}.`} ${QCore.escapeHtml(qf.text)}</div>
               ${q.type === "fill" ? `
                 <input class="input-field hanzi-text" id="llis-fill-${qi}" data-pinyin-ime="true" placeholder="${vi ? "Nhập đáp án chữ Hán Giản thể..." : "Type Simplified Chinese answer..."}" />
               ` : `
                 <div style="display:flex;flex-direction:column;gap:6px;">
                   ${qf.options.map((opt) => `
-                    <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13.5px;">
+                    <label class="quiz-option-row">
                       <input type="radio" name="llis_q_${qi}" value="${QCore.escapeHtml(opt)}" />
                       <span>${QCore.escapeHtml(opt)}</span>
                     </label>
                   `).join("")}
                 </div>
               `}
-              <div id="llis-fb-${qi}" style="margin-top:6px;font-size:13px;"></div>
+              <div id="llis-fb-${qi}" style="margin-top:8px;font-size:13px;"></div>
             </div>
           `;
           }).join("")}
         </div>
 
-        <div style="margin-top:14px;display:flex;gap:8px;">
-          <button class="btn btn-primary" id="llis-submit">✅ ${vi ? "Nộp bài nghe" : "Submit Listening"}</button>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn btn-primary" id="llis-submit">${ic("check", 15)} ${vi ? "Nộp bài nghe" : "Submit Listening"}</button>
         </div>
         <div id="llis-sum" style="margin-top:12px;"></div>
       </div>
@@ -777,7 +791,7 @@ window.QLessonStudio = (function () {
       togTransBtn.onclick = () => {
         lisTranscriptOpen = !lisTranscriptOpen;
         transBody.style.display = lisTranscriptOpen ? "block" : "none";
-        togTransBtn.textContent = `📜 ${lisTranscriptOpen ? "ẨN PHỤ ĐỀ" : "HIỂN THỊ PHỤ ĐỀ"}`;
+        togTransBtn.textContent = lisTranscriptOpen ? "Ẩn phụ đề" : "Hiển thị phụ đề";
         togTransBtn.className = `btn ${lisTranscriptOpen ? "btn-primary" : "btn-outline"} btn-sm`;
       };
     }
@@ -799,9 +813,9 @@ window.QLessonStudio = (function () {
       rows.forEach((r, idx) => {
         const isAct = idx === activeIdx;
         r.setAttribute("data-active", isAct ? "true" : "false");
-        r.style.borderLeftColor = isAct ? "var(--primary)" : "transparent";
-        r.style.background = isAct ? "rgba(16,185,129,0.18)" : "var(--bg-subtle)";
-        r.style.boxShadow = isAct ? "0 0 0 1.5px rgba(16,185,129,0.55)" : "none";
+        r.style.borderColor = isAct ? "var(--primary)" : "var(--border-color)";
+        r.style.background = isAct ? "var(--bg-accent-soft)" : "var(--bg-subtle)";
+        r.style.boxShadow = "none";
         if (isAct && lisTranscriptOpen) {
           r.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
@@ -1555,8 +1569,8 @@ window.QLessonStudio = (function () {
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border-color);font-size:13px;">
                 ${lv.unlocked
-                  ? `<span style="color:var(--text-secondary);">📚 ${lv.level === 1 ? "15 Lessons" : (vi ? "Khóa học đã xuất bản" : "Published course")}</span><strong style="color:var(--primary);">${vi ? "Mở thư mục →" : "Open Folder →"}</strong>`
-                  : `<span style="color:var(--text-muted);">${vi ? "Tải PDF để mở khóa" : "Upload PDF to unlock"}</span><strong style="color:var(--text-secondary);">📄 PDF →</strong>`}
+                  ? `<span style="color:var(--text-secondary);" class="mono-num">${lv.totalLessons ? `${lv.totalLessons} Lessons` : (vi ? "Khóa học đã xuất bản" : "Published course")}</span><strong style="color:var(--primary);">${vi ? "Mở thư mục" : "Open Folder"} →</strong>`
+                  : `<span style="color:var(--text-muted);">${vi ? "Tải PDF để mở khóa" : "Upload PDF to unlock"}</span><strong style="color:var(--text-secondary);">PDF →</strong>`}
               </div>
             </div>
           `).join("")}
@@ -1824,14 +1838,14 @@ window.QLessonStudio = (function () {
     };
   }
 
-  /* ---------- COURSE HUB (QEnglish-style: AI PDF HSK 1 -> Lesson 1..15 -> 6 Skill Cards -> Exercise 1, 2, 3 -> Practice) ---------- */
+  /* ---------- COURSE HUB (AI PDF HSK 3.0 -> Lesson 1..N -> 6 Skill Cards -> Exercise 1, 2, 3 -> Practice) ---------- */
   const SKILL_CARDS_6 = [
-    { id: "reading", icon: "📄", en: "Reading", vi: "Reading", descEn: "Split-screen passage & bilingual comprehension questions", descVi: "Đọc hiểu chia đôi màn hình & bộ câu hỏi song ngữ" },
-    { id: "listening", icon: "🎧", en: "Listening", vi: "Listening", descEn: "Audio tracks, speed control & listening drills", descVi: "Audio chuẩn, chỉnh tốc độ & câu hỏi nghe hiểu" },
-    { id: "writing", icon: "✍️", en: "Writing", vi: "Writing", descEn: "Guided writing, Pinyin IME & AI rubric feedback", descVi: "Luyện viết câu/đoạn, gợi ý Pinyin & AI chấm điểm" },
-    { id: "speaking", icon: "🎙️", en: "Speaking", vi: "Speaking", descEn: "Shadowing, pronunciation & voice recording practice", descVi: "Luyện đọc theo mẫu, phát âm & thu giọng nói" },
-    { id: "vocabulary", icon: "📖", en: "Vocabulary", vi: "Vocabulary", descEn: "Lesson core words, Pinyin, audio & Notebook save", descVi: "Từ vựng trọng tâm của bài, Pinyin, loa & lưu Sổ tay" },
-    { id: "grammar", icon: "🧩", en: "Grammar", vi: "Grammar", descEn: "Core grammar patterns & targeted exercises", descVi: "Công thức ngữ pháp trọng tâm & bài tập trắc nghiệm" }
+    { id: "reading", icon: "reading", en: "Reading", vi: "Reading · Đọc hiểu", descEn: "Split-screen passage & bilingual comprehension questions", descVi: "Đọc hiểu chia đôi màn hình & bộ câu hỏi song ngữ" },
+    { id: "listening", icon: "listening", en: "Listening", vi: "Listening · Luyện nghe", descEn: "Audio tracks, speed control & listening drills", descVi: "Audio chuẩn, chỉnh tốc độ & câu hỏi nghe hiểu" },
+    { id: "writing", icon: "writing", en: "Writing", vi: "Writing · Luyện viết", descEn: "Guided writing, Pinyin IME & AI rubric feedback", descVi: "Luyện viết câu/đoạn, gợi ý Pinyin & AI chấm điểm" },
+    { id: "speaking", icon: "speaking", en: "Speaking", vi: "Speaking · Luyện nói", descEn: "Shadowing, pronunciation & voice recording practice", descVi: "Luyện đọc theo mẫu, phát âm & thu giọng nói" },
+    { id: "vocabulary", icon: "vocab", en: "Vocabulary", vi: "Vocabulary · Từ vựng", descEn: "Lesson core words, Pinyin, audio & Notebook save", descVi: "Từ vựng trọng tâm của bài, Pinyin, loa & lưu Sổ tay" },
+    { id: "grammar", icon: "grammar", en: "Grammar", vi: "Grammar · Ngữ pháp", descEn: "Core grammar patterns & targeted exercises", descVi: "Công thức ngữ pháp trọng tâm & bài tập trắc nghiệm" }
   ];
 
   const hubState = { view: "lessons", hskLevel: 1, courseId: null, lessonIdx: 0, skill: "reading", exIdx: 0 };
@@ -1874,36 +1888,40 @@ window.QLessonStudio = (function () {
     const lessons = (activeCourse && activeCourse.lessons) || [];
     if (hubState.lessonIdx >= lessons.length) hubState.lessonIdx = 0;
 
-    // STEP 2 (Image 2): Inside HSK 1 -> Grid of Lesson 1..15 Folders
+    // STEP 2: Inside HSK N -> Grid of Lesson 1..N Folders
     if (hubState.view === "lessons") {
       container.innerHTML = `
-        <div class="page-header" style="margin-bottom:16px;">
+        <div class="page-header">
           <div>
-            <button class="btn btn-outline btn-sm" id="hub-to-pdf" style="margin-bottom:8px;">← ${vi ? "Quay lại AI PDF · HSK 3.0" : "Back to AI PDF · HSK 3.0"}</button>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+            <button class="btn btn-outline btn-sm" id="hub-to-pdf" style="margin-bottom:10px;">${ic("arrowLeft", 13)} ${vi ? "Quay lại AI PDF · HSK 3.0" : "Back to AI PDF · HSK 3.0"}</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
               <span class="badge badge-jade">${QCore.escapeHtml(activeCourse.code || `HSK ${hubState.hskLevel} (3.0)`)}</span>
-              <span class="badge badge-blue">📚 ${lessons.length} Lessons · 6 ${vi ? "kỹ năng" : "skills"}</span>
+              <span class="badge badge-blue mono-num">${lessons.length} Lessons · 6 ${vi ? "kỹ năng" : "skills"}</span>
+              ${activeCourse.mp3TracksLinked ? `<span class="badge mono-num">${ic("listening", 12)} ${activeCourse.mp3TracksLinked} MP3 gốc</span>` : ""}
             </div>
-            <h2 style="margin:0;">📁 ${QCore.escapeHtml(activeCourse.title || `HSK ${hubState.hskLevel}`)}</h2>
-            <p style="margin:4px 0 0;font-size:13px;">${vi ? "Chọn 1 Lesson bên dưới để xem đầy đủ 6 kỹ năng (Reading, Listening, Writing, Speaking, Vocabulary, Grammar)." : "Pick a Lesson folder below to access all 6 skills (Reading, Listening, Writing, Speaking, Vocabulary, Grammar)."}</p>
+            <h2>${QCore.escapeHtml(activeCourse.title || `HSK ${hubState.hskLevel}`)}</h2>
+            <p>${QCore.escapeHtml(activeCourse.transparencyNote || (vi ? "Chọn 1 Lesson bên dưới để học đầy đủ 6 kỹ năng." : "Pick a Lesson below to access all 6 skills."))}</p>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:12px;">
+        <div class="lesson-list-grid">
           ${lessons.map((l, idx) => {
             const comp = getLessonCompletion(l, lp);
             return `
-              <div class="card" data-hub-lesson="${idx}" style="padding:16px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-color:${comp.pct === 100 && comp.total ? "var(--primary)" : "var(--border-color)"};">
+              <div class="card card-interactive" data-hub-lesson="${idx}" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-color:${comp.pct === 100 && comp.total ? "var(--primary)" : "var(--border-color)"};">
                 <div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                    <span class="badge ${comp.pct === 100 && comp.total ? "badge-jade" : "badge-blue"}">📁 Lesson ${l.lessonNum}</span>
-                    <span style="font-size:12px;font-weight:700;color:${comp.done > 0 ? "var(--primary)" : "var(--text-muted)"};">${comp.done}/${comp.total} ${vi ? "bài xong" : "done"}</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span class="badge ${comp.pct === 100 && comp.total ? "badge-jade" : "badge-blue"} mono-num">Lesson ${l.lessonNum}</span>
+                    <span class="mono-num" style="font-size:12px;font-weight:600;color:${comp.done > 0 ? "var(--primary)" : "var(--text-muted)"};">${comp.done}/${comp.total} ${vi ? "xong" : "done"}</span>
                   </div>
-                  <div style="font-weight:700;font-size:15px;line-height:1.45;">${QCore.escapeHtml(l.title.replace(/^Lesson\s*\d+:\s*/i, ""))}</div>
+                  <div style="font-weight:700;font-size:15px;line-height:1.45;color:var(--text-main);">${QCore.escapeHtml(l.title.replace(/^Lesson\s*\d+:\s*/i, ""))}</div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--border-color);font-size:12.5px;color:var(--text-secondary);">
-                  <span>🧩 6 ${vi ? "kỹ năng" : "skills"} · ${comp.total} ${vi ? "bài tập" : "exercises"}</span>
-                  <strong style="color:var(--primary);">${vi ? "Mở thư mục →" : "Open →"}</strong>
+                <div>
+                  <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${comp.pct}%"></div></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-secondary);">
+                    <span>6 ${vi ? "kỹ năng" : "skills"} · ${comp.total} ${vi ? "bài tập" : "exercises"}</span>
+                    <strong style="color:var(--primary);display:inline-flex;align-items:center;gap:4px;">${vi ? "Mở bài" : "Open"} ${ic("arrowRight", 13)}</strong>
+                  </div>
                 </div>
               </div>
             `;
@@ -1924,43 +1942,44 @@ window.QLessonStudio = (function () {
 
     const lesson = lessons[hubState.lessonIdx] || lessons[0];
 
-    // STEP 3 (Image 3 — QEnglish style): Inside Lesson X -> 6-Skill Cards Grid (3x2)
+    // STEP 3: Inside Lesson X -> 6-Skill Hub Grid (3x2)
     if (hubState.view === "skills") {
       const comp = getLessonCompletion(lesson, lp);
       container.innerHTML = `
-        <div class="card" style="padding:16px;margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-                <button class="btn btn-outline btn-sm" id="hub-back-lessons">← ${vi ? `Quay lại ${activeCourse.code || "HSK 1"}` : `Back to ${activeCourse.code || "HSK 1"} Lessons`}</button>
-                <span class="badge badge-jade">${vi ? `Hoàn thành ${comp.done}/${comp.total} (${comp.pct}%)` : `Completed ${comp.done}/${comp.total} (${comp.pct}%)`}</span>
-                <span class="badge badge-blue">📖 ${vi ? `Trang PDF ~${lesson.sourcePage || 1}` : `PDF Page ~${lesson.sourcePage || 1}`}</span>
-              </div>
-              <h2 style="margin:0;font-size:20px;">📁 ${QCore.escapeHtml(lesson.title)}</h2>
-              <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary);">${vi ? "Chọn kỹ năng bạn muốn luyện trong bài học này:" : "Choose a skill to study inside this lesson:"}</p>
+        <div class="page-header">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn btn-outline btn-sm" id="hub-back-lessons">${ic("arrowLeft", 13)} ${vi ? `Quay lại ${activeCourse.code || "HSK"}` : `Back to ${activeCourse.code || "HSK"} Lessons`}</button>
+              <span class="badge badge-jade mono-num">${vi ? `Hoàn thành ${comp.done}/${comp.total} (${comp.pct}%)` : `Completed ${comp.done}/${comp.total} (${comp.pct}%)`}</span>
+              <span class="badge mono-num">${vi ? `Trang PDF ~${lesson.sourcePage || 1}` : `PDF Page ~${lesson.sourcePage || 1}`}</span>
             </div>
+            <h2>${QCore.escapeHtml(lesson.title)}</h2>
+            <p>${vi ? "Chọn kỹ năng bạn muốn luyện tập trong bài học này." : "Choose a skill to study inside this lesson."}</p>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;">
+        <div class="skill-hub-grid">
           ${SKILL_CARDS_6.map((sk) => {
             const list = (lesson.skills && Array.isArray(lesson.skills[sk.id])) ? lesson.skills[sk.id] : [];
             const isVocab = sk.id === "vocabulary";
             const doneCnt = isVocab ? 0 : list.filter((e) => isExCompleted(lp[e.id], sk.id)).length;
             const pct = (!isVocab && list.length) ? Math.round((doneCnt / list.length) * 100) : 0;
             return `
-              <div class="card" data-hub-skill="${sk.id}" style="padding:20px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:16px;border-color:${pct === 100 && list.length ? "var(--primary)" : "var(--border-color)"};transition:transform .15s ease;">
+              <div class="skill-tile" data-hub-skill="${sk.id}" style="border-color:${pct === 100 && list.length ? "var(--primary)" : "var(--border-color)"};">
                 <div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                    <span style="font-size:30px;">${sk.icon}</span>
-                    <span class="badge badge-blue">${list.length} ${isVocab ? (vi ? "từ" : "words") : (vi ? "bài" : "exercises")}</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <span class="skill-tile-icon">${ic(sk.icon, 19)}</span>
+                    <span class="badge mono-num">${list.length} ${isVocab ? (vi ? "từ" : "words") : (vi ? "bài" : "exercises")}</span>
                   </div>
-                  <div style="font-weight:800;font-size:19px;margin-bottom:6px;">${vi ? sk.vi : sk.en}</div>
+                  <div style="font-weight:700;font-size:17px;margin-bottom:6px;color:var(--text-main);">${vi ? sk.vi : sk.en}</div>
                   <div style="font-size:13px;color:var(--text-secondary);line-height:1.5;">${vi ? sk.descVi : sk.descEn}</div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border-color);font-size:13px;">
-                  <span style="font-weight:700;color:var(--primary);">${isVocab ? `${list.length} ${vi ? "từ trọng tâm" : "core words"}` : (vi ? `Hoàn thành ${doneCnt}/${list.length} (${pct}%)` : `Completed ${doneCnt}/${list.length} (${pct}%)`)}</span>
-                  <strong style="color:var(--primary);">${vi ? "Vào học →" : "Start →"}</strong>
+                <div>
+                  ${!isVocab ? `<div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>` : ""}
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                    <span style="font-weight:600;color:var(--text-secondary);" class="mono-num">${isVocab ? `${list.length} ${vi ? "từ trọng tâm" : "core words"}` : `${doneCnt}/${list.length} (${pct}%)`}</span>
+                    <strong style="color:var(--primary);display:inline-flex;align-items:center;gap:4px;">${vi ? "Vào học" : "Start"} ${ic("arrowRight", 13)}</strong>
+                  </div>
                 </div>
               </div>
             `;
@@ -1987,51 +2006,47 @@ window.QLessonStudio = (function () {
     const skInfo = SKILL_CARDS_6.find((x) => x.id === skKey) || SKILL_CARDS_6[0];
     const exList = (lesson.skills && Array.isArray(lesson.skills[skKey])) ? lesson.skills[skKey] : [];
 
-    // STEP 4 (Image 4): Inside Lesson X -> Skill Y -> Separate Exercise Cards (Bài 1, Bài 2, Bài 3...)
+    // STEP 4: Inside Lesson X -> Skill Y -> Separate Exercise Cards
     if (hubState.view === "exercises") {
       container.innerHTML = `
-        <div class="card" style="padding:16px;margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div>
-              <button class="btn btn-outline btn-sm" id="hub-back-skills" style="margin-bottom:8px;">← ${vi ? `Quay lại Lesson ${lesson.lessonNum} (6 kỹ năng)` : `Back to Lesson ${lesson.lessonNum} (6 Skills)`}</button>
-              <h2 style="margin:0;font-size:19px;">📁 ${QCore.escapeHtml(lesson.title)} — ${skInfo.icon} ${vi ? skInfo.vi : skInfo.en}</h2>
-              <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary);">
-                ${vi ? `Chọn 1 bài tập nhỏ bên dưới để làm tập trung (tổng ${exList.length} bài):` : `Pick one focused exercise below (${exList.length} exercises):`}
-              </p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button class="btn btn-outline btn-sm" id="hub-share-link">🔗 ${vi ? "Chia sẻ công khai" : "Share Course"}</button>
-              <button class="btn btn-primary btn-sm" id="hub-ai-gen">✨ ${vi ? `AI – Tạo thêm Bài ${exList.length + 1}` : `AI – Generate Exercise ${exList.length + 1}`}</button>
-            </div>
+        <div class="page-header">
+          <div>
+            <button class="btn btn-outline btn-sm" id="hub-back-skills" style="margin-bottom:10px;">${ic("arrowLeft", 13)} ${vi ? `Quay lại Lesson ${lesson.lessonNum} (6 kỹ năng)` : `Back to Lesson ${lesson.lessonNum} (6 Skills)`}</button>
+            <h2>${QCore.escapeHtml(lesson.title)} — ${vi ? skInfo.vi : skInfo.en}</h2>
+            <p>${vi ? `Chọn 1 bài tập bên dưới để học tập trung (tổng ${exList.length} bài).` : `Pick one focused exercise below (${exList.length} exercises).`}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-outline btn-sm" id="hub-share-link">${ic("share", 14)} ${vi ? "Chia sẻ công khai" : "Share Course"}</button>
+            <button class="btn btn-primary btn-sm" id="hub-ai-gen">${ic("sparkle", 14)} ${vi ? `AI – Tạo thêm Bài ${exList.length + 1}` : `AI – Generate Exercise ${exList.length + 1}`}</button>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
+        <div class="lesson-list-grid">
           ${exList.map((ex, idx) => {
             const rec = lp[ex.id];
             const isDone = isExCompleted(rec, skKey);
             const exTitle = (vi && ex.title_vi) ? ex.title_vi : (ex.title || `${vi ? "Bài" : "Exercise"} ${idx + 1}`);
             const qCnt = Array.isArray(ex.questions) ? ex.questions.length : 0;
             return `
-              <div class="card" data-hub-ex="${idx}" style="padding:18px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-color:${isDone ? "var(--primary)" : "var(--border-color)"};">
+              <div class="card card-interactive" data-hub-ex="${idx}" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-color:${isDone ? "var(--primary)" : "var(--border-color)"};">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-                    <span class="badge badge-jade">${vi ? `Bài ${idx + 1}` : `Exercise ${idx + 1}`}</span>
+                    <span class="badge badge-jade mono-num">${vi ? `Bài ${idx + 1}` : `Exercise ${idx + 1}`}</span>
                     ${isDone
-                      ? `<span class="badge badge-jade">💯 ${rec.bestScore}/100</span>`
-                      : (rec && rec.attempts > 0 ? `<span class="badge badge-amber">🟡 ${rec.bestScore}/100</span>` : "")}
+                      ? `<span class="badge badge-jade mono-num">${rec.bestScore}/100</span>`
+                      : (rec && rec.attempts > 0 ? `<span class="badge badge-amber mono-num">${rec.bestScore}/100</span>` : "")}
                   </div>
-                  <div style="font-weight:700;font-size:15.5px;line-height:1.45;margin-bottom:6px;">${QCore.escapeHtml(exTitle)}</div>
+                  <div style="font-weight:700;font-size:15px;line-height:1.45;margin-bottom:6px;color:var(--text-main);">${QCore.escapeHtml(exTitle)}</div>
                   <div style="font-size:12.5px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <span>${qCnt ? `📝 ${qCnt} ${vi ? "câu hỏi" : "questions"}` : (skKey === "writing" ? (vi ? "🖋️ Luyện viết & AI chấm điểm" : "🖋️ Writing & AI Rubric") : (vi ? "🎙️ Luyện nói & Thu âm" : "🎙️ Speaking & Audio Check"))}</span>
-                    ${ex.isSharedPublic && ex.authorName ? `<span class="badge badge-blue" style="font-size:11px;">🌐 ${vi ? `Công khai · Tạo bởi ${ex.authorName}` : `Shared · By ${ex.authorName}`}</span>` : ""}
+                    <span>${qCnt ? `${qCnt} ${vi ? "câu hỏi" : "questions"}` : (skKey === "writing" ? (vi ? "Luyện viết & AI chấm điểm" : "Writing & AI Rubric") : (skKey === "listening" ? (vi ? "Audio MP3 giáo trình gốc" : "Original Course Audio") : (vi ? "Luyện nói & Thu âm" : "Speaking & Audio Check")))}</span>
+                    ${ex.isSharedPublic && ex.authorName ? `<span class="badge badge-blue">${vi ? `Tạo bởi ${ex.authorName}` : `By ${ex.authorName}`}</span>` : ""}
                   </div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border-color);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border-color);">
                   ${isDone
-                    ? `<span class="badge badge-jade" data-ex-completed="true" style="font-weight:700;">✅ ${vi ? "Đã hoàn thành" : "Completed"}</span>`
+                    ? `<span class="badge badge-jade" data-ex-completed="true">${ic("check", 12)} ${vi ? "Đã hoàn thành" : "Completed"}</span>`
                     : `<span></span>`}
-                  <button class="btn btn-primary btn-sm">${isDone ? (vi ? "Làm lại →" : "Practice Again →") : (vi ? "Bắt đầu làm →" : "Start Exercise →")}</button>
+                  <button class="btn btn-primary btn-sm">${isDone ? (vi ? "Làm lại" : "Practice Again") : (vi ? "Bắt đầu làm" : "Start Exercise")} ${ic("arrowRight", 13)}</button>
                 </div>
               </div>
             `;
@@ -2081,21 +2096,21 @@ window.QLessonStudio = (function () {
     const hasNext = !isVocab && hubState.exIdx + 1 < exList.length;
 
     container.innerHTML = `
-      <div class="card" style="padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="card" style="padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" id="hub-back-up">
-            ← ${isVocab
+            ${ic("arrowLeft", 13)} ${isVocab
               ? (vi ? `Quay lại Lesson ${lesson.lessonNum} (6 kỹ năng)` : `Back to Lesson ${lesson.lessonNum} (6 Skills)`)
-              : (vi ? `Bài tập ${skInfo.vi} (Lesson ${lesson.lessonNum})` : `Lesson ${lesson.lessonNum} ${skInfo.en} Exercises`)}
+              : (vi ? `Bài tập ${skInfo.en} (Lesson ${lesson.lessonNum})` : `Lesson ${lesson.lessonNum} ${skInfo.en} Exercises`)}
           </button>
-          <span style="font-size:13.5px;font-weight:700;color:var(--text-secondary);">
-            ${skInfo.icon} Lesson ${lesson.lessonNum} · ${skInfo.en}${!isVocab ? ` · ${vi ? `Bài ${hubState.exIdx + 1}/${exList.length}` : `Exercise ${hubState.exIdx + 1}/${exList.length}`}` : ""}
+          <span style="font-size:13px;font-weight:600;color:var(--text-secondary);" class="mono-num">
+            Lesson ${lesson.lessonNum} · ${skInfo.en}${!isVocab ? ` · ${vi ? `Bài ${hubState.exIdx + 1}/${exList.length}` : `Exercise ${hubState.exIdx + 1}/${exList.length}`}` : ""}
           </span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${hasPrev ? `<button class="btn btn-outline btn-sm" id="hub-prev-ex">← ${vi ? "Bài trước" : "Prev"}</button>` : ""}
-          ${hasNext ? `<button class="btn btn-soft btn-sm" id="hub-next-ex">${vi ? "Bài tiếp theo →" : "Next Exercise →"}</button>` : ""}
-          ${!isVocab ? `<button class="btn btn-primary btn-sm" id="ls-ai-gen-btn">✨ ${vi ? "AI – Tạo bài mới" : "AI – New Exercise"}</button>` : ""}
+          ${hasPrev ? `<button class="btn btn-outline btn-sm" id="hub-prev-ex">${ic("arrowLeft", 13)} ${vi ? "Bài trước" : "Prev"}</button>` : ""}
+          ${hasNext ? `<button class="btn btn-soft btn-sm" id="hub-next-ex">${vi ? "Bài tiếp theo" : "Next Exercise"} ${ic("arrowRight", 13)}</button>` : ""}
+          ${!isVocab ? `<button class="btn btn-primary btn-sm" id="ls-ai-gen-btn">${ic("sparkle", 13)} ${vi ? "AI – Tạo bài mới" : "AI – New Exercise"}</button>` : ""}
         </div>
       </div>
       <div id="hub-practice-stage"></div>

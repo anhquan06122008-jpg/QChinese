@@ -35,9 +35,9 @@ window.QHanziStudio = (function () {
       .map((d, idx) => {
         let fill = "rgba(140,155,145,0.18)";
         if (idx < upToIndex) {
-          fill = radStrokes.includes(idx) ? "#2d6a4f" : "#1e2923";
+          fill = radStrokes.includes(idx) ? "#17604a" : "#111614";
         } else if (idx === upToIndex) {
-          fill = "#d94343"; // Vermilion highlight for the current stroke!
+          fill = "#b93829"; // Scholarly Vermilion highlight for the active stroke
         }
         return `<path d="${d}" fill="${fill}"></path>`;
       })
@@ -77,9 +77,9 @@ window.QHanziStudio = (function () {
       const ay2 = end.y - aLen * Math.sin(angle + Math.PI / 6);
 
       items.push(`
-        <polyline points="${pts.join(" ")}" fill="none" stroke="#d94343" stroke-width="1.6" stroke-dasharray="3,3" opacity="0.85"/>
-        <polygon points="${end.x.toFixed(1)},${end.y.toFixed(1)} ${ax1.toFixed(1)},${ay1.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="#d94343"/>
-        <circle cx="${start.x.toFixed(1)}" cy="${start.y.toFixed(1)}" r="8.5" fill="#d94343"/>
+        <polyline points="${pts.join(" ")}" fill="none" stroke="#b93829" stroke-width="1.6" stroke-dasharray="3,3" opacity="0.88"/>
+        <polygon points="${end.x.toFixed(1)},${end.y.toFixed(1)} ${ax1.toFixed(1)},${ay1.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="#b93829"/>
+        <circle cx="${start.x.toFixed(1)}" cy="${start.y.toFixed(1)}" r="8.5" fill="#b93829"/>
         <text x="${start.x.toFixed(1)}" y="${(start.y + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">${idx + 1}</text>
       `);
     });
@@ -110,11 +110,11 @@ window.QHanziStudio = (function () {
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>✍️ Hệ Thống Học Chữ Hán Chuyên Sâu (Giản Thể 简体)</h2>
-          <p>Nhìn – Nghe – Hiểu bộ thủ – Xem hoạt ảnh từng nét – Thực hành viết trực tiếp và nhận chấm điểm chi tiết.</p>
+          <h2>Học Chữ Hán Chuyên Sâu (Giản Thể 简体)</h2>
+          <p>Nhìn – Nghe – Hiểu bộ thủ – Xem hoạt ảnh thứ tự nét và luyện viết tương tác chuẩn ô vuông 米字格.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <input class="input-field hanzi-text" id="hz-custom-input" data-pinyin-ime="true" placeholder="Gõ Pinyin (vd: ai, jia, xue) hoặc nhập 1 chữ Hán..." style="width:270px;padding:8px 12px;">
+          <input class="input-field hanzi-text" id="hz-custom-input" data-pinyin-ime="true" placeholder="Gõ Pinyin (vd: ai, jia, xue) hoặc nhập 1 chữ Hán..." style="width:270px;">
           <button class="btn btn-primary btn-sm" id="hz-load-btn">Mở chữ này</button>
         </div>
       </div>

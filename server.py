@@ -71,11 +71,13 @@ from backend.ops_backup import (
 from backend.pdf_engine import (
     LOCAL_HSK1_MP3_DIR,
     ensure_hsk3_level1_seeded,
+    ensure_hsk3_levels_2_to_4_seeded,
     get_course_detail,
     get_pdf_overview,
     init_pdf_tables,
     list_shared_ai_exercises,
     publish_course,
+    resolve_hsk_audio_path,
     save_shared_ai_exercise,
     upload_and_process_pdf,
 )
@@ -786,19 +788,12 @@ class QChineseRequestHandler(BaseHTTPRequestHandler):
 
         if route == "/api/pdf/audio":
             fname = (query.get("file") or [""])[0].strip()
-            if not re.match(r"^[0-9]{1,2}-[0-9]{1,2}\.mp3$", fname):
+            lvl_raw = (query.get("level") or ["1"])[0].strip()
+            lvl = int(lvl_raw) if lvl_raw.isdigit() else 1
+            if not fname or "/" in fname or "\\" in fname or ".." in fname or not fname.lower().endswith(".mp3"):
                 self._send_json(400, {"error": "Tên file audio không hợp lệ."})
                 return
-            repo_mp3_dir = (PUBLIC_DIR / "audio" / "hsk1").resolve()
-            candidates = [
-                (repo_mp3_dir, (repo_mp3_dir / fname).resolve()),
-                (LOCAL_HSK1_MP3_DIR.resolve() if LOCAL_HSK1_MP3_DIR.exists() else repo_mp3_dir, (LOCAL_HSK1_MP3_DIR / fname).resolve() if LOCAL_HSK1_MP3_DIR.exists() else (repo_mp3_dir / fname).resolve()),
-            ]
-            audio_path = None
-            for base_d, cand_p in candidates:
-                if cand_p.exists() and str(cand_p).startswith(str(base_d)):
-                    audio_path = cand_p
-                    break
+            audio_path = resolve_hsk_audio_path(ROOT_DIR, lvl, fname)
             if not audio_path:
                 self._send_json(404, {"error": "Không tìm thấy file MP3 giáo trình trên server này."})
                 return

@@ -3,22 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHINESE PERSONAL TUTOR – AI 汉语私人教师 (Tiếng Trung Giản Thể)</title>
+  <title>QChinese – AI 汉语私人教师 · Nền tảng học Tiếng Trung Giản Thể</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="description" content="Hệ thống học tiếng Trung Giản thể cá nhân hóa từ con số 0 đến HSK 6: Pinyin, 4 thanh điệu, hoạt ảnh thứ tự nét chữ Hán, từ vựng ba ngôn ngữ Trung–Anh–Việt và AI Giáo viên." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Lora:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Left Navigation Sidebar (13 Sections) -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Left Navigation Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
         <div class="brand-seal" title="Luyện chữ Giản thể">练</div>
         <div class="brand-titles">
-          <h1>QChinese Tutor</h1>
+          <h1>QChinese</h1>
           <span>AI 汉语私人教师 · Giản thể</span>
         </div>
       </div>
@@ -31,39 +33,56 @@
           <strong id="sb-user-name">Học viên</strong>
           <small id="sb-user-sub">@user · HSK 1</small>
         </div>
-        <button class="icon-btn" id="sb-switch-account" title="Đổi tài khoản / Đăng xuất" style="padding:6px 9px;">⇄</button>
+        <button class="icon-btn" id="sb-switch-account" title="Đổi tài khoản / Đăng xuất" aria-label="Đổi tài khoản hoặc đăng xuất" style="padding:0 8px;">
+          <svg class="qi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
+        </button>
       </div>
     </aside>
 
     <!-- Main Content Area -->
     <div class="main-area">
       <header class="topbar">
-        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu">☰</button>
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu điều hướng">
+            <svg class="qi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+          </button>
 
-        <div class="quick-search-wrap">
-          <span class="quick-search-icon">🔍</span>
-          <input
-            type="text"
-            id="quick-search-input"
-            class="quick-search-input"
-            placeholder="Tra nhanh Pinyin (vd: nihao, xihuan), chữ Hán hoặc tiếng Việt..."
-            autocomplete="off"
-          />
-          <div id="quick-search-dropdown" class="quick-search-dropdown"></div>
+          <div class="quick-search-wrap">
+            <span class="quick-search-icon" aria-hidden="true">
+              <svg class="qi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input
+              type="text"
+              id="quick-search-input"
+              class="quick-search-input"
+              placeholder="Tra nhanh Pinyin (vd: nihao, xihuan), chữ Hán hoặc tiếng Việt..."
+              autocomplete="off"
+            />
+            <div id="quick-search-dropdown" class="quick-search-dropdown"></div>
+          </div>
         </div>
 
         <div class="topbar-pills">
-          <span class="stat-pill" id="top-streak" title="Study streak">🔥 1d</span>
-          <span class="stat-pill" id="top-hanzi" title="Memorized Hanzi">✿ 0 chars</span>
-          <span class="stat-pill" id="top-hsk" title="Current HSK level">✦ HSK 1</span>
-          <button class="icon-btn" id="top-lang-btn" title="Switch language: English (ZH-EN) / Tiếng Việt (ZH-VI)">🌐 EN</button>
-          <button class="icon-btn" id="top-theme-btn" title="Toggle Light / Dark theme">🌙 Dark</button>
+          <div class="topbar-metrics">
+            <span class="stat-pill" id="top-streak" title="Study streak">1d</span>
+            <span class="stat-pill" id="top-hanzi" title="Memorized Hanzi">0 chars</span>
+            <span class="stat-pill stat-pill-accent" id="top-hsk" title="Current HSK level">HSK 1</span>
+          </div>
+          <button class="icon-btn" id="top-lang-btn" title="Switch language: English (ZH-EN) / Tiếng Việt (ZH-VI)">EN</button>
+          <button class="icon-btn" id="top-theme-btn" title="Toggle Light / Dark theme">Dark</button>
         </div>
       </header>
 
       <main class="page-content" id="page-content">
-        <div class="card" style="text-align:center;padding:48px;">
-          Đang khởi tạo hệ thống học tiếng Trung cá nhân hóa QChinese...
+        <div class="card" style="padding:36px 28px;">
+          <div class="skeleton" style="height:24px;width:240px;margin-bottom:12px;"></div>
+          <div class="skeleton" style="height:14px;width:420px;max-width:100%;margin-bottom:24px;"></div>
+          <div class="grid-4">
+            <div class="skeleton" style="height:82px;"></div>
+            <div class="skeleton" style="height:82px;"></div>
+            <div class="skeleton" style="height:82px;"></div>
+            <div class="skeleton" style="height:82px;"></div>
+          </div>
         </div>
       </main>
     </div>
@@ -82,7 +101,8 @@
   <script src="js/data/grammar-data.js"></script>
   <script src="js/data/listening-reading-data.js"></script>
 
-  <!-- Core Services & Smart Pinyin-to-Hanzi IME -->
+  <!-- Core Services, Icon System & Smart Pinyin-to-Hanzi IME -->
+  <script src="js/icons.js"></script>
   <script src="js/cloud-sync.js"></script>
   <script src="js/core.js"></script>
   <script src="js/vocab-store.js"></script>

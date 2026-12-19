@@ -6,42 +6,77 @@ window.QApp = (function () {
   let currentRoute = "dashboard";
   let currentParams = {};
 
-  const NAV_ITEMS = [
-    { id: "dashboard", labelEn: "Dashboard", labelVi: "Dashboard", icon: "🏠" },
-    { id: "vocab", labelEn: "HSK Vocabulary", labelVi: "Kho từ vựng HSK", icon: "📚" },
-    { id: "pinyin", labelEn: "Pinyin Lab", labelVi: "Phòng luyện Pinyin", icon: "🎵" },
-    { id: "ai-tutor", labelEn: "QChinese AI Tutor", labelVi: "QChinese AI Tutor", icon: "🤖" },
-    { id: "ai-pdf", labelEn: "AI PDF · HSK 3.0", labelVi: "AI PDF · HSK 3.0", icon: "📄" },
-    { id: "materials", labelEn: "My Materials", labelVi: "Kho tài liệu cá nhân", icon: "📁" },
-    { id: "hanzi", labelEn: "Hanzi Studio", labelVi: "Học chữ Hán", icon: "✍️" },
-    { id: "assessment", labelEn: "Placement Test", labelVi: "Đánh giá trình độ", icon: "🧭" },
-    { id: "reading", labelEn: "Reading", labelVi: "Luyện đọc", icon: "📰" },
-    { id: "listening", labelEn: "Listening", labelVi: "Luyện nghe", icon: "🎧" },
-    { id: "grammar", labelEn: "Grammar", labelVi: "Ngữ pháp", icon: "🧩" },
-    { id: "writing", labelEn: "Writing", labelVi: "Luyện viết", icon: "🖋️" },
-    { id: "speaking", labelEn: "Speaking", labelVi: "Luyện nói", icon: "🎙️" },
-    { id: "notebook", labelEn: "Notebook", labelVi: "Sổ tay", icon: "📒" },
-    { id: "analytics", labelEn: "Analytics", labelVi: "Thống kê tiến độ", icon: "📊" },
-    { id: "settings", labelEn: "Settings", labelVi: "Cài đặt", icon: "⚙️" }
+  const NAV_GROUPS = [
+    {
+      labelEn: "Overview & Curriculum",
+      labelVi: "Tổng quan & Giáo trình",
+      items: [
+        { id: "dashboard", labelEn: "Dashboard", labelVi: "Dashboard", icon: "dashboard" },
+        { id: "ai-pdf", labelEn: "AI PDF · HSK 3.0", labelVi: "AI PDF · HSK 3.0", icon: "aiPdf" },
+        { id: "vocab", labelEn: "HSK Vocabulary", labelVi: "Kho từ vựng HSK", icon: "vocab" },
+        { id: "assessment", labelEn: "Placement Test", labelVi: "Đánh giá trình độ", icon: "assessment" }
+      ]
+    },
+    {
+      labelEn: "Language Skills",
+      labelVi: "Kỹ năng ngôn ngữ",
+      items: [
+        { id: "pinyin", labelEn: "Pinyin Lab", labelVi: "Phòng luyện Pinyin", icon: "pinyin" },
+        { id: "hanzi", labelEn: "Hanzi Studio", labelVi: "Học chữ Hán", icon: "hanzi" },
+        { id: "reading", labelEn: "Reading", labelVi: "Luyện đọc", icon: "reading" },
+        { id: "listening", labelEn: "Listening", labelVi: "Luyện nghe", icon: "listening" },
+        { id: "speaking", labelEn: "Speaking", labelVi: "Luyện nói", icon: "speaking" },
+        { id: "writing", labelEn: "Writing", labelVi: "Luyện viết", icon: "writing" },
+        { id: "grammar", labelEn: "Grammar", labelVi: "Ngữ pháp", icon: "grammar" }
+      ]
+    },
+    {
+      labelEn: "Tools & Workspace",
+      labelVi: "Công cụ & Cá nhân",
+      items: [
+        { id: "ai-tutor", labelEn: "QChinese AI Tutor", labelVi: "QChinese AI Tutor", icon: "aiTutor" },
+        { id: "materials", labelEn: "My Materials", labelVi: "Kho tài liệu cá nhân", icon: "materials" },
+        { id: "notebook", labelEn: "Notebook", labelVi: "Sổ tay", icon: "notebook" },
+        { id: "analytics", labelEn: "Analytics", labelVi: "Thống kê tiến độ", icon: "analytics" },
+        { id: "settings", labelEn: "Settings", labelVi: "Cài đặt", icon: "settings" }
+      ]
+    }
   ];
+
+  function closeMobileSidebar() {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+  }
 
   function renderSidebar() {
     const navEl = document.getElementById("sidebar-nav");
     if (!navEl) return;
     const isVi = QCore.getUiLang() === "vi";
-    navEl.innerHTML = NAV_ITEMS.map(
-      (item) => `
-      <button class="nav-btn ${(currentRoute === item.id || (currentRoute === "course-hub" && item.id === "ai-pdf")) ? "active" : ""}" data-route="${item.id}">
-        <span class="nav-icon">${item.icon}</span>
-        <span>${isVi ? item.labelVi : item.labelEn}</span>
-      </button>
+    const ic = (name) => (window.QIcons ? QIcons.svg(name, 16) : "");
+    navEl.innerHTML = NAV_GROUPS.map(
+      (grp) => `
+      <div class="nav-group">
+        <div class="nav-group-label">${isVi ? grp.labelVi : grp.labelEn}</div>
+        ${grp.items
+          .map(
+            (item) => `
+          <button class="nav-btn ${(currentRoute === item.id || (currentRoute === "course-hub" && item.id === "ai-pdf")) ? "active" : ""}" data-route="${item.id}">
+            <span class="nav-icon">${ic(item.icon)}</span>
+            <span>${isVi ? item.labelVi : item.labelEn}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </div>
     `
     ).join("");
 
     navEl.querySelectorAll("[data-route]").forEach((btn) => {
       btn.onclick = () => {
         navigate(btn.getAttribute("data-route"));
-        document.getElementById("sidebar").classList.remove("open");
+        closeMobileSidebar();
       };
     });
   }
@@ -50,10 +85,11 @@ window.QApp = (function () {
     const st = QCore.getState();
     const user = QCore.getUser();
     const isVi = QCore.getUiLang() === "vi";
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     const langBtn = document.getElementById("top-lang-btn");
     const searchInp = document.getElementById("quick-search-input");
     if (langBtn) {
-      langBtn.textContent = isVi ? "🇻🇳 VI" : "🌐 EN";
+      langBtn.innerHTML = `${ic("globe", 14)}<span>${isVi ? "VI" : "EN"}</span>`;
       langBtn.title = isVi ? "Chuyển sang tiếng Anh (ZH–EN)" : "Switch to Vietnamese (ZH–VI)";
     }
     if (searchInp) {
@@ -74,13 +110,13 @@ window.QApp = (function () {
 
     const memHanzi = Object.values(st.hanziProgress).filter((x) => x.memorized).length;
 
-    if (streakEl) streakEl.textContent = isVi ? `🔥 ${p.streakDays || 1} ngày` : `🔥 ${p.streakDays || 1}d`;
-    if (hanziEl) hanziEl.textContent = isVi ? `✿ ${memHanzi} chữ` : `✿ ${memHanzi} chars`;
-    if (hskEl) hskEl.textContent = `✦ HSK ${p.hskLevel}`;
+    if (streakEl) streakEl.innerHTML = `${ic("flame", 13)}<span>${isVi ? `${p.streakDays || 1} ngày` : `${p.streakDays || 1}d`}</span>`;
+    if (hanziEl) hanziEl.innerHTML = `${ic("hanzi", 13)}<span>${isVi ? `${memHanzi} chữ` : `${memHanzi} chars`}</span>`;
+    if (hskEl) hskEl.textContent = `HSK ${p.hskLevel}`;
     if (themeBtn) {
-      themeBtn.textContent = p.theme === "dark"
-        ? (isVi ? "☀️ Sáng" : "☀️ Light")
-        : (isVi ? "🌙 Tối" : "🌙 Dark");
+      themeBtn.innerHTML = p.theme === "dark"
+        ? `${ic("sun", 14)}<span>${isVi ? "Sáng" : "Light"}</span>`
+        : `${ic("moon", 14)}<span>${isVi ? "Tối" : "Dark"}</span>`;
     }
 
     if (sbName) sbName.textContent = p.name || (user && user.displayName) || (isVi ? "Học viên" : "Learner");
@@ -219,13 +255,13 @@ window.QApp = (function () {
           (m) => `
         <div class="qs-item" data-qs-hz="${QCore.escapeHtml(m.hanzi)}">
           <div>
-            <strong class="hanzi-text" style="font-size:20px;">${QCore.escapeHtml(m.hanzi)}</strong>
-            <span class="pinyin-text" style="color:var(--primary);font-weight:700;margin-left:8px;">${QCore.escapeHtml(m.pinyin)}</span>
-            <div style="font-size:12.5px;color:var(--text-secondary);">🇻🇳 ${QCore.escapeHtml(m.vi)}</div>
+            <strong class="hanzi-text" style="font-size:19px;">${QCore.escapeHtml(m.hanzi)}</strong>
+            <span class="pinyin-text" style="color:var(--primary);font-weight:600;margin-left:8px;">${QCore.escapeHtml(m.pinyin)}</span>
+            <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">${QCore.escapeHtml(m.vi)}</div>
           </div>
           <div style="display:flex;gap:6px;">
-            <button class="btn btn-soft btn-sm" data-qs-audio="${QCore.escapeHtml(m.hanzi)}">🔊</button>
-            <button class="btn btn-outline btn-sm" data-qs-write="${QCore.escapeHtml(m.hanzi.charAt(0))}">✍️ Nét chữ</button>
+            <button class="btn btn-soft btn-sm" data-qs-audio="${QCore.escapeHtml(m.hanzi)}" title="Nghe phát âm">${window.QIcons ? QIcons.svg("volume", 14) : "Nghe"}</button>
+            <button class="btn btn-outline btn-sm" data-qs-write="${QCore.escapeHtml(m.hanzi.charAt(0))}">${window.QIcons ? QIcons.svg("hanzi", 13) : ""} Nét chữ</button>
           </div>
         </div>
       `
@@ -282,19 +318,19 @@ window.QApp = (function () {
       const lastUser = (localStorage.getItem("qchinese_last_user") || "").trim();
       const userVal = authTab === "login" && lastUser ? lastUser : "";
       gate.innerHTML = `
-        <div class="modal-card" style="max-width:440px;">
-          <div style="text-align:center;margin-bottom:16px;">
-            <div class="brand-seal" style="margin:0 auto 8px;width:50px;height:50px;font-size:26px;">练</div>
-            <h2 style="margin:0;font-size:21px;">CHINESE PERSONAL TUTOR</h2>
-            <div style="color:var(--primary);font-weight:700;font-size:13.5px;margin-top:2px;">AI 汉语私人教师 · Tiếng Trung Giản Thể</div>
+        <div class="modal-card" style="max-width:430px;">
+          <div style="text-align:center;margin-bottom:20px;">
+            <div class="brand-seal" style="margin:0 auto 12px;width:46px;height:46px;font-size:24px;border-radius:10px;">练</div>
+            <h2 style="margin:0;font-size:21px;font-weight:700;letter-spacing:-0.02em;">QChinese</h2>
+            <div style="color:var(--text-secondary);font-weight:500;font-size:13px;margin-top:3px;">AI 汉语私人教师 · Tiếng Trung Giản Thể</div>
           </div>
 
           ${
             authTab === "recover" || authTab === "recovery-reset"
               ? `
-            <div style="text-align:center;margin-bottom:14px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-primary);">🔑 Khôi phục mật khẩu</div>
-              <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
+            <div style="text-align:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-color);">
+              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Khôi phục mật khẩu</div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
                 ${authTab === "recovery-reset"
                   ? "Nhập mật khẩu mới cho tài khoản của bạn"
                   : cloudMode
@@ -304,15 +340,15 @@ window.QApp = (function () {
             </div>
           `
               : `
-            <div class="tabs-bar" style="width:100%;margin-bottom:16px;">
-              <button class="tab-pill ${authTab === "login" ? "active" : ""}" style="flex:1;" id="auth-tab-login">Đăng nhập</button>
-              <button class="tab-pill ${authTab === "register" ? "active" : ""}" style="flex:1;" id="auth-tab-reg">Tạo tài khoản</button>
+            <div class="tabs-bar" style="width:100%;margin-bottom:18px;">
+              <button class="tab-pill ${authTab === "login" ? "active" : ""}" style="flex:1;justify-content:center;" id="auth-tab-login">Đăng nhập</button>
+              <button class="tab-pill ${authTab === "register" ? "active" : ""}" style="flex:1;justify-content:center;" id="auth-tab-reg">Tạo tài khoản</button>
             </div>
           `
           }
 
-          <div id="auth-err" style="color:var(--accent-red);font-size:13px;margin-bottom:10px;display:none;"></div>
-          <div id="auth-ok" style="color:var(--primary);font-size:13px;margin-bottom:10px;display:none;"></div>
+          <div id="auth-err" style="color:var(--accent-red);background:var(--bg-danger-soft);border:1px solid color-mix(in srgb, var(--accent-red) 25%, transparent);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;margin-bottom:12px;display:none;"></div>
+          <div id="auth-ok" style="color:var(--primary);background:var(--bg-accent-soft);border:1px solid var(--primary-border);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;margin-bottom:12px;display:none;"></div>
 
           <div style="display:flex;flex-direction:column;gap:10px;">
             ${
@@ -495,10 +531,18 @@ window.QApp = (function () {
     initQuickSearch();
 
     const mobBtn = document.getElementById("mobile-menu-btn");
+    const sbBackdrop = document.getElementById("sidebar-backdrop");
     if (mobBtn) {
       mobBtn.onclick = () => {
-        document.getElementById("sidebar").classList.toggle("open");
+        const sb = document.getElementById("sidebar");
+        if (!sb) return;
+        const nextOpen = !sb.classList.contains("open");
+        sb.classList.toggle("open", nextOpen);
+        if (sbBackdrop) sbBackdrop.classList.toggle("open", nextOpen);
       };
+    }
+    if (sbBackdrop) {
+      sbBackdrop.onclick = closeMobileSidebar;
     }
 
     const themeBtn = document.getElementById("top-theme-btn");

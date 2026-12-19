@@ -39,17 +39,18 @@ window.QNotebookAnalyticsSettings = (function () {
       return true;
     });
 
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>📒 Sổ Tay Cá Nhân – Chinese Notebook (${allItems.length} mục)</h2>
-          <p>Lưu trữ riêng biệt trên tài khoản của bạn: từ mới, chữ khó, ngữ pháp, lỗi hay sai và ôn tập bất cứ lúc nào.</p>
+          <h2>Sổ Tay Cá Nhân (${allItems.length})</h2>
+          <p>Lưu trữ riêng trên tài khoản của bạn: từ mới, chữ khó, ngữ pháp, lỗi hay sai và ôn tập Flashcard bất cứ lúc nào.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn ${nbReviewMode ? "btn-primary" : "btn-soft"} btn-sm" id="nb-tog-review">
-            ${nbReviewMode ? "← Quay lại danh sách" : "🔄 Ôn tập Flashcard từ Sổ tay"}
+            ${nbReviewMode ? `${ic("arrowLeft", 13)} Quay lại danh sách` : `${ic("refresh", 13)} Ôn tập Flashcard`}
           </button>
-          <button class="btn btn-outline btn-sm" id="nb-export-json">⬇️ Xuất dữ liệu Sổ tay (.json)</button>
+          <button class="btn btn-outline btn-sm" id="nb-export-json">${ic("download", 13)} Xuất JSON</button>
         </div>
       </div>
 
@@ -369,29 +370,30 @@ window.QNotebookAnalyticsSettings = (function () {
 
     const sc = st.skillScores;
 
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>📊 Thống Kê & AI Phân Tích Tiến Độ Học Tập</h2>
-          <p>Theo dõi đầy đủ 12 chỉ số chuyên sâu, biểu đồ theo Ngày / Tuần / Tháng và nhận lộ trình điều chỉnh từ AI Giáo viên.</p>
+          <h2>Thống Kê &amp; Phân Tích Tiến Độ</h2>
+          <p>Theo dõi 12 chỉ số học tập chuyên sâu, biểu đồ theo Ngày / Tuần / Tháng và lộ trình đề xuất từ AI Giáo viên.</p>
         </div>
-        <button class="btn btn-primary btn-sm" id="ana-refresh-ai">🤖 Phân tích tiến độ bằng AI ngay</button>
+        <button class="btn btn-primary btn-sm" id="ana-refresh-ai">${ic("aiTutor", 14)} Phân tích tiến độ bằng AI</button>
       </div>
 
-      <!-- 12 Required Metrics -->
-      <div class="grid-4" style="margin-bottom:20px;">
-        <div class="kpi-card"><span class="kpi-label">1. Số từ đã học</span><span class="kpi-value">${vocabLearned}</span></div>
-        <div class="kpi-card"><span class="kpi-label">2. Số chữ Hán đã học</span><span class="kpi-value">${hanziLearned}</span></div>
-        <div class="kpi-card"><span class="kpi-label">3. Số chữ viết đúng</span><span class="kpi-value">${hanziRight}</span></div>
-        <div class="kpi-card"><span class="kpi-label">4. Tỷ lệ nhớ từ vựng</span><span class="kpi-value">${retentionRate}%</span></div>
-        <div class="kpi-card"><span class="kpi-label">5. Điểm Nghe</span><span class="kpi-value">${sc.listening || 0}/100</span></div>
-        <div class="kpi-card"><span class="kpi-label">6. Điểm Nói</span><span class="kpi-value">${sc.speaking || 0}/100</span></div>
-        <div class="kpi-card"><span class="kpi-label">7. Điểm Đọc</span><span class="kpi-value">${sc.reading || 0}/100</span></div>
-        <div class="kpi-card"><span class="kpi-label">8. Điểm Viết</span><span class="kpi-value">${sc.writing || 0}/100</span></div>
-        <div class="kpi-card"><span class="kpi-label">9. Điểm Ngữ pháp</span><span class="kpi-value">${sc.grammar || 0}/100</span></div>
-        <div class="kpi-card"><span class="kpi-label">10. Thời gian học hôm nay</span><span class="kpi-value">${todayLog.minutes || 0} phút</span></div>
-        <div class="kpi-card"><span class="kpi-label">11. Hoàn thành mục tiêu giờ</span><span class="kpi-value">${goalRate}%</span></div>
-        <div class="kpi-card"><span class="kpi-label">12. Cấp HSK hiện tại</span><span class="kpi-value">HSK ${st.profile.hskLevel}</span></div>
+      <!-- 12 Required Metrics in Clean Architectural Strip -->
+      <div class="metric-strip">
+        <div class="metric-cell"><span class="kpi-label">1. Số từ đã học</span><span class="kpi-value">${vocabLearned}</span></div>
+        <div class="metric-cell"><span class="kpi-label">2. Chữ Hán đã học</span><span class="kpi-value">${hanziLearned}</span></div>
+        <div class="metric-cell"><span class="kpi-label">3. Chữ viết đúng</span><span class="kpi-value">${hanziRight}</span></div>
+        <div class="metric-cell"><span class="kpi-label">4. Tỷ lệ nhớ từ</span><span class="kpi-value">${retentionRate}%</span></div>
+        <div class="metric-cell"><span class="kpi-label">5. Điểm Nghe</span><span class="kpi-value">${sc.listening || 0}<small style="font-size:12px;color:var(--text-muted);">/100</small></span></div>
+        <div class="metric-cell"><span class="kpi-label">6. Điểm Nói</span><span class="kpi-value">${sc.speaking || 0}<small style="font-size:12px;color:var(--text-muted);">/100</small></span></div>
+        <div class="metric-cell"><span class="kpi-label">7. Điểm Đọc</span><span class="kpi-value">${sc.reading || 0}<small style="font-size:12px;color:var(--text-muted);">/100</small></span></div>
+        <div class="metric-cell"><span class="kpi-label">8. Điểm Viết</span><span class="kpi-value">${sc.writing || 0}<small style="font-size:12px;color:var(--text-muted);">/100</small></span></div>
+        <div class="metric-cell"><span class="kpi-label">9. Điểm Ngữ pháp</span><span class="kpi-value">${sc.grammar || 0}<small style="font-size:12px;color:var(--text-muted);">/100</small></span></div>
+        <div class="metric-cell"><span class="kpi-label">10. Học hôm nay</span><span class="kpi-value">${todayLog.minutes || 0}<small style="font-size:12px;color:var(--text-muted);"> phút</small></span></div>
+        <div class="metric-cell"><span class="kpi-label">11. Mục tiêu giờ</span><span class="kpi-value">${goalRate}%</span></div>
+        <div class="metric-cell"><span class="kpi-label">12. Cấp HSK hiện tại</span><span class="kpi-value" style="color:var(--primary);">HSK ${st.profile.hskLevel}</span></div>
       </div>
 
       <div class="grid-2" style="margin-bottom:20px;">
@@ -515,58 +517,63 @@ window.QNotebookAnalyticsSettings = (function () {
     const user = QCore.getUser() || { username: "guest", displayName: p.name };
     const health = QCore.getServerHealth();
 
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>⚙️ Cài Đặt Hệ Thống & Quản Lý Tài Khoản</h2>
-          <p>Mỗi người học có một tài khoản và mật khẩu riêng biệt để khi chia sẻ website không bị học trùng tiến độ lên nhau.</p>
+          <h2>Cài Đặt &amp; Quản Lý Tài Khoản</h2>
+          <p>Quản lý thông tin tài khoản, tùy chọn học tập, phiên đăng nhập đa thiết bị và sao lưu dữ liệu tiến độ.</p>
         </div>
-        <button class="btn btn-danger btn-sm" id="set-logout-btn">🚪 Đăng xuất / Đổi sang tài khoản khác</button>
+        <button class="btn btn-danger btn-sm" id="set-logout-btn">${ic("logout", 14)} Đăng xuất / Đổi tài khoản</button>
       </div>
 
       <div class="grid-2">
         <!-- Multi-User Account & Password Security -->
         <div class="card">
-          <h3 style="margin:0 0 12px;font-size:17px;">👤 Tài khoản cá nhân & Mật khẩu</h3>
-          <div class="card-subtle" style="margin-bottom:14px;">
-            <div>Tên đăng nhập (ID riêng): <strong>@${QCore.escapeHtml(user.username)}</strong></div>
-            <div>Chế độ lưu trữ: <strong>${health.ok ? "SQLite Database trên Server + Sao lưu trình duyệt" : "Lưu trữ độc lập theo tài khoản trên trình duyệt"}</strong></div>
-            <div>Trạng thái AI Backend: <strong>${health.aiConfigured ? `Đã kết nối ${health.aiProvider.toUpperCase()} (${health.aiModel})` : "Động cơ Sư phạm Tiếng Trung tích hợp sẵn (Cấu hình thêm GEMINI_API_KEY trong .env nếu muốn mở rộng)"}</strong></div>
+          <div class="section-head" style="margin-bottom:12px;">
+            <h3>${ic("settings", 16)} Tài khoản cá nhân &amp; Mật khẩu</h3>
+          </div>
+          <div class="card-subtle" style="margin-bottom:14px;display:flex;flex-direction:column;gap:5px;font-size:13px;">
+            <div>Tên đăng nhập: <strong class="mono-num">@${QCore.escapeHtml(user.username)}</strong></div>
+            <div>Lưu trữ: <strong>${health.ok ? "SQLite Database trên Server + Sao lưu trình duyệt" : "Lưu trữ độc lập trên trình duyệt"}</strong></div>
+            <div>AI Backend: <strong>${health.aiConfigured ? `Đã kết nối ${health.aiProvider.toUpperCase()} (${health.aiModel})` : "Động cơ Sư phạm Tiếng Trung tích hợp sẵn"}</strong></div>
           </div>
 
-          <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Tên hiển thị của người học</label>
+          <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Tên hiển thị</label>
           <input class="input-field" id="set-disp-name" value="${QCore.escapeHtml(p.name)}" style="margin-bottom:12px;">
 
-          <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">Đổi mật khẩu (bỏ trống nếu không đổi)</label>
+          <label style="font-size:12.5px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:5px;">Đổi mật khẩu (bỏ trống nếu không đổi)</label>
           <input type="password" class="input-field" id="set-curr-pw" placeholder="Mật khẩu hiện tại..." style="margin-bottom:8px;">
-          <input type="password" class="input-field" id="set-new-pw" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)..." style="margin-bottom:12px;">
+          <input type="password" class="input-field" id="set-new-pw" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)..." style="margin-bottom:14px;">
 
           <button class="btn btn-primary btn-sm" id="set-save-account">Lưu thông tin tài khoản</button>
         </div>
 
         <!-- Learning Preferences & Backup/Restore -->
         <div class="card">
-          <h3 style="margin:0 0 12px;font-size:17px;">🎨 Tùy chọn học tập & Sao lưu dữ liệu</h3>
+          <div class="section-head" style="margin-bottom:12px;">
+            <h3>${ic("sliders", 16)} Tùy chọn học tập &amp; Sao lưu</h3>
+          </div>
 
-          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;font-size:13.5px;">
             <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-              <span>🌗 Giao diện Tối (Dark Mode)</span>
+              <span>Giao diện Tối (Dark Mode)</span>
               <input type="checkbox" id="set-dark-chk" ${p.theme === "dark" ? "checked" : ""}>
             </label>
 
             <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-              <span>⌨️ Tự động gợi ý chữ Hán Giản thể khi gõ Pinyin</span>
+              <span>Tự động gợi ý chữ Hán Giản thể khi gõ Pinyin</span>
               <input type="checkbox" id="set-ime-chk" ${p.enablePinyinIme !== false ? "checked" : ""}>
             </label>
 
             <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-              <span>🇻🇳 Hiển thị phiên âm hỗ trợ người Việt mới bắt đầu</span>
+              <span>Hiển thị phiên âm hỗ trợ người Việt mới bắt đầu</span>
               <input type="checkbox" id="set-vihint-chk" ${p.showVietnameseHint !== false ? "checked" : ""}>
             </label>
 
-            <label style="display:flex;justify-content:space-between;align-items:center;">
-              <span>🔊 Tốc độ phát âm tiếng Trung mặc định</span>
-              <select class="select-field" id="set-speed-sel" style="width:150px;padding:6px 10px;">
+            <label style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <span>Tốc độ phát âm tiếng Trung mặc định</span>
+              <select class="select-field" id="set-speed-sel" style="width:155px;padding:6px 10px;">
                 <option value="0.75" ${p.audioSpeed === 0.75 ? "selected" : ""}>Chậm (0.75x)</option>
                 <option value="1" ${!p.audioSpeed || p.audioSpeed === 1 ? "selected" : ""}>Chuẩn (1.0x)</option>
                 <option value="1.15" ${p.audioSpeed === 1.15 ? "selected" : ""}>Khá nhanh (1.15x)</option>
@@ -576,25 +583,25 @@ window.QNotebookAnalyticsSettings = (function () {
 
           <hr style="border:none;border-top:1px solid var(--border-color);margin:14px 0;">
 
-          <h4 style="margin:0 0 8px;font-size:15px;">💾 Sao lưu & Phục hồi tiến độ an toàn</h4>
-          <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 10px;">
-            Đảm bảo không bao giờ mất tiến độ khi đổi máy tính hoặc cập nhật website.
+          <h4 style="margin:0 0 6px;font-size:14.5px;">Sao lưu &amp; Phục hồi tiến độ</h4>
+          <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 12px;">
+            Đảm bảo không mất tiến độ khi đổi thiết bị hoặc cập nhật website.
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-soft btn-sm" id="set-export-backup">⬇️ Tải file Sao lưu toàn bộ (.json)</button>
+            <button class="btn btn-soft btn-sm" id="set-export-backup">${ic("download", 13)} Tải file Sao lưu (.json)</button>
             <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-              ⬆️ Khôi phục từ file Sao lưu
+              ${ic("upload", 13)} Khôi phục từ file Sao lưu
               <input type="file" id="set-import-file" accept=".json" style="display:none;">
             </label>
           </div>
         </div>
       </div>
 
-      <!-- Hạng mục 2 & 3: Multi-Device Sessions, Recovery Key & Cloud Server Config -->
-      <div class="grid-2" style="margin-top:16px;">
+      <!-- Multi-Device Sessions, Recovery Key & Cloud Server Config -->
+      <div class="grid-2" style="margin-top:18px;">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <h3 style="margin:0;font-size:17px;">📱 Thiết bị & Phiên đăng nhập Đa thiết bị</h3>
+          <div class="section-head" style="margin-bottom:10px;">
+            <h3>Thiết bị &amp; Phiên đăng nhập</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn btn-outline btn-sm" id="set-revoke-others">Đăng xuất thiết bị khác</button>
               <button class="btn btn-danger btn-sm" id="set-revoke-all">Đăng xuất tất cả</button>
@@ -604,24 +611,26 @@ window.QNotebookAnalyticsSettings = (function () {
             Một tài khoản đăng nhập đồng thời trên Điện thoại, Laptop, PC, iPad mà không tự đăng xuất lẫn nhau.
           </p>
           <div id="set-sessions-list" style="display:flex;flex-direction:column;gap:8px;">
-            <div class="card-subtle" style="font-size:13px;color:var(--text-muted);">${health.ok ? "⏳ Đang tải danh sách thiết bị đang đăng nhập..." : "Chế độ tĩnh trình duyệt — kết nối Backend 24/7 để quản lý phiên đa thiết bị."}</div>
+            <div class="card-subtle" style="font-size:13px;color:var(--text-muted);">${health.ok ? "Đang tải danh sách thiết bị đang đăng nhập..." : "Chế độ tĩnh trình duyệt — kết nối Backend 24/7 để quản lý phiên đa thiết bị."}</div>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 10px;font-size:17px;">🔑 Khôi phục mật khẩu & Máy chủ Cloud 24/7</h3>
+          <div class="section-head" style="margin-bottom:12px;">
+            <h3>${ic("key", 15)} Khôi phục mật khẩu &amp; Máy chủ Cloud</h3>
+          </div>
           <div class="card-subtle" style="margin-bottom:12px;">
-            <strong style="font-size:13.5px;">Mã khôi phục tài khoản (An toàn PBKDF2):</strong>
+            <strong style="font-size:13px;">Mã khôi phục tài khoản (An toàn PBKDF2)</strong>
             <p style="font-size:12.5px;color:var(--text-secondary);margin:4px 0 8px;">Dùng để đặt lại mật khẩu nếu bạn quên, không lưu mật khẩu dạng văn bản thuần.</p>
-            <button class="btn btn-soft btn-sm" id="set-regen-rec" ${!health.ok ? "disabled" : ""}>🔑 Tạo Mã khôi phục mới</button>
+            <button class="btn btn-soft btn-sm" id="set-regen-rec" ${!health.ok ? "disabled" : ""}>${ic("key", 13)} Tạo Mã khôi phục mới</button>
             <div id="set-rec-out" style="margin-top:8px;font-size:13px;"></div>
           </div>
 
           <div class="card-subtle">
-            <strong style="font-size:13.5px;">🌐 Kết nối Backend Server Online 24/7 (Render / Railway / VPS):</strong>
-            <p style="font-size:12.5px;color:var(--text-secondary);margin:4px 0 8px;">Nếu bạn mở giao diện từ GitHub Pages / Vercel, hãy dán URL Backend 24/7 của bạn để đồng bộ đa thiết bị mọi lúc:</p>
+            <strong style="font-size:13px;">Kết nối Backend Server Online 24/7</strong>
+            <p style="font-size:12.5px;color:var(--text-secondary);margin:4px 0 8px;">Dán URL Backend 24/7 để đồng bộ đa thiết bị mọi lúc:</p>
             <div style="display:flex;gap:8px;">
-              <input class="input-field" id="set-api-base" value="${QCore.escapeHtml(QCore.getApiBase())}" placeholder="Để trống nếu chạy cùng server, hoặc https://qchinese-api.onrender.com" />
+              <input class="input-field" id="set-api-base" value="${QCore.escapeHtml(QCore.getApiBase())}" placeholder="Để trống nếu chạy cùng server, hoặc https://q-chinese.vercel.app" />
               <button class="btn btn-primary btn-sm" id="set-save-api-base">Lưu</button>
             </div>
           </div>

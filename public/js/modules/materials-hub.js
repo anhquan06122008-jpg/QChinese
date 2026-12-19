@@ -54,15 +54,16 @@ window.QMaterialsHub = (function () {
       return true;
     });
 
+    const ic = (name, size = 14) => (window.QIcons ? QIcons.svg(name, size) : "");
     container.innerHTML = `
       <div class="page-header">
         <div>
-          <h2>📁 My Learning Materials – Kho Tài Liệu Cá Nhân</h2>
-          <p>Đưa đề bài giảng viên giao, file nghe MP3/WAV, file DOCX/TXT/PDF, ảnh hoặc URL bài học công khai vào để luyện trực tiếp Writing, Listening, Speaking & Reading với AI.</p>
+          <h2>Kho Tài Liệu Cá Nhân</h2>
+          <p>Quản lý đề bài trên lớp, file nghe MP3/WAV, tài liệu DOCX/TXT/PDF hoặc URL công khai để luyện trực tiếp Writing, Listening, Speaking và Reading.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" id="mat-toggle-add">${showAddPanel ? "✕ Đóng biểu mẫu" : "➕ Thêm tài liệu mới"}</button>
-          <button class="btn btn-soft btn-sm" id="mat-add-demo">✨ Thêm 3 đề mẫu thử ngay</button>
+          <button class="btn btn-primary btn-sm" id="mat-toggle-add">${showAddPanel ? "Đóng biểu mẫu" : `${ic("plus", 14)} Thêm tài liệu mới`}</button>
+          <button class="btn btn-soft btn-sm" id="mat-add-demo">${ic("sparkle", 14)} Thêm 3 đề mẫu</button>
         </div>
       </div>
 
@@ -70,18 +71,18 @@ window.QMaterialsHub = (function () {
 
       <!-- Filter Bar -->
       <div class="card" style="padding:14px 16px;margin-bottom:16px;">
-        <div style="display:grid;grid-template-columns:minmax(200px,1.5fr) repeat(3,minmax(145px,1fr));gap:10px;">
-          <input class="input-field" id="mat-search" value="${QCore.escapeHtml(searchQuery)}" placeholder="🔍 Tìm tên tài liệu, nội dung, ghi chú..." />
+        <div class="filter-grid-4" style="display:grid;grid-template-columns:minmax(200px,1.5fr) repeat(3,minmax(145px,1fr));gap:10px;">
+          <input class="input-field" id="mat-search" value="${QCore.escapeHtml(searchQuery)}" placeholder="Tìm tên tài liệu, nội dung, ghi chú..." />
           <select class="select-field" id="mat-f-cat">
             <option value="all">Tất cả loại (${allMats.length})</option>
             ${CATEGORIES.map((c) => `<option value="${c.id}" ${filterCat === c.id ? "selected" : ""}>${c.label}</option>`).join("")}
           </select>
           <select class="select-field" id="mat-f-folder">
-            <option value="all">📂 Tất cả thư mục</option>
+            <option value="all">Tất cả thư mục</option>
             ${FOLDERS.map((f) => `<option value="${QCore.escapeHtml(f)}" ${filterFolder === f ? "selected" : ""}>${QCore.escapeHtml(f)}</option>`).join("")}
           </select>
           <select class="select-field" id="mat-f-hsk">
-            <option value="all">🎯 Mọi cấp HSK</option>
+            <option value="all">Mọi cấp HSK</option>
             ${[1, 2, 3, 4, 5, 6].map((lv) => `<option value="${lv}" ${String(filterHsk) === String(lv) ? "selected" : ""}>HSK ${lv}</option>`).join("")}
           </select>
         </div>
@@ -89,14 +90,14 @@ window.QMaterialsHub = (function () {
 
       <!-- Materials Grid -->
       ${filtered.length ? `
-        <div class="grid-2" style="gap:14px;">
+        <div class="grid-2" style="gap:16px;">
           ${filtered.map((m) => renderMaterialCardHTML(m)).join("")}
         </div>
       ` : `
-        <div class="card" style="text-align:center;padding:42px;">
-          <div style="font-size:40px;margin-bottom:8px;">📂</div>
-          <h3 style="margin:0 0 6px;">Kho tài liệu của bạn chưa có mục nào khớp bộ lọc</h3>
-          <p style="color:var(--text-secondary);margin-bottom:16px;">Bấm <strong>"➕ Thêm tài liệu mới"</strong> để tải file/dán đề bài giảng viên giao, hoặc bấm <strong>"✨ Thêm 3 đề mẫu thử ngay"</strong> để trải nghiệm tích hợp 4 kỹ năng!</p>
+        <div class="empty-state">
+          <div class="empty-state-icon">${ic("materials", 22)}</div>
+          <h3 style="margin:0 0 6px;color:var(--text-main);font-size:16px;">Chưa có tài liệu khớp bộ lọc</h3>
+          <p style="margin:0 auto;max-width:52ch;font-size:13.5px;">Bấm <strong>"Thêm tài liệu mới"</strong> để tải file hoặc dán đề bài trên lớp, hoặc dùng <strong>"Thêm 3 đề mẫu"</strong> để trải nghiệm ngay.</p>
         </div>
       `}
     `;

@@ -1,0 +1,488 @@
+{
+  "2": {
+    "documents": [
+      {
+        "filename": "HSK2 - Tiếng Việt (3.0).pdf",
+        "size": 69855983,
+        "pages": 162,
+        "has_text": 0,
+        "ocr_req": 1
+      },
+      {
+        "filename": "SBT HSK2 - Tiếng Việt (3.0).pdf",
+        "size": 58586811,
+        "pages": 180,
+        "has_text": 0,
+        "ocr_req": 1
+      }
+    ],
+    "mp3ByLesson": {
+      "1": [
+        "1-1.mp3",
+        "1-2.mp3",
+        "1-3.mp3",
+        "1-4.mp3",
+        "1-5 @xitoytili_luoluodafang.mp3",
+        "1-6 @xitoytili_luoluodafang.mp3",
+        "1-7 @xitoytili_luoluodafang.mp3",
+        "1-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "10": [
+        "10-1 @xitoytili_luoluodafang.mp3",
+        "10-2 @xitoytili_luoluodafang.mp3",
+        "10-3 @xitoytili_luoluodafang.mp3",
+        "10-4 @xitoytili_luoluodafang.mp3",
+        "10-5 @xitoytili_luoluodafang.mp3",
+        "10-6 @xitoytili_luoluodafang.mp3",
+        "10-7 @xitoytili_luoluodafang.mp3",
+        "10-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "11": [
+        "11-1 @xitoytili_luoluodafang.mp3",
+        "11-2 @xitoytili_luoluodafang.mp3",
+        "11-3 @xitoytili_luoluodafang.mp3",
+        "11-4 @xitoytili_luoluodafang.mp3",
+        "11-5 @xitoytili_luoluodafang.mp3",
+        "11-6 @xitoytili_luoluodafang.mp3",
+        "11-7 @xitoytili_luoluodafang.mp3",
+        "11-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "12": [
+        "12-1 @xitoytili_luoluodafang.mp3",
+        "12-2 @xitoytili_luoluodafang.mp3",
+        "12-3 @xitoytili_luoluodafang.mp3",
+        "12-4 @xitoytili_luoluodafang.mp3",
+        "12-5 @xitoytili_luoluodafang.mp3",
+        "12-6 @xitoytili_luoluodafang.mp3",
+        "12-7 @xitoytili_luoluodafang.mp3",
+        "12-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "13": [
+        "13-1 @xitoytili_luoluodafang.mp3",
+        "13-2 @xitoytili_luoluodafang.mp3",
+        "13-3 @xitoytili_luoluodafang.mp3",
+        "13-4 @xitoytili_luoluodafang.mp3",
+        "13-5 @xitoytili_luoluodafang.mp3",
+        "13-6 @xitoytili_luoluodafang.mp3",
+        "13-7 @xitoytili_luoluodafang.mp3",
+        "13-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "14": [
+        "14-1 @xitoytili_luoluodafang.mp3",
+        "14-2 @xitoytili_luoluodafang.mp3",
+        "14-3 @xitoytili_luoluodafang.mp3",
+        "14-4 @xitoytili_luoluodafang.mp3",
+        "14-5.mp3",
+        "14-6 @xitoytili_luoluodafang.mp3",
+        "14-7 @xitoytili_luoluodafang.mp3",
+        "14-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "15": [
+        "15-1 @xitoytili_luoluodafang.mp3",
+        "15-2 @xitoytili_luoluodafang.mp3",
+        "15-3.mp3",
+        "15-4.mp3",
+        "15-5.mp3",
+        "15-6.mp3",
+        "15-7.mp3",
+        "15-8.mp3"
+      ],
+      "2": [
+        "2-1 @xitoytili_luoluodafang.mp3",
+        "2-2 @xitoytili_luoluodafang.mp3",
+        "2-3 @xitoytili_luoluodafang.mp3",
+        "2-4 @xitoytili_luoluodafang.mp3",
+        "2-5 @xitoytili_luoluodafang.mp3",
+        "2-6 @xitoytili_luoluodafang.mp3",
+        "2-7.mp3",
+        "2-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "3": [
+        "3-1.mp3",
+        "3-2.mp3",
+        "3-3.mp3",
+        "3-4 @xitoytili_luoluodafang.mp3",
+        "3-5.mp3",
+        "3-6.mp3",
+        "3-7.mp3",
+        "3-8.mp3"
+      ],
+      "4": [
+        "4-1 @xitoytili_luoluodafang.mp3",
+        "4-2.mp3",
+        "4-3.mp3",
+        "4-4 @xitoytili_luoluodafang.mp3",
+        "4-5 @xitoytili_luoluodafang.mp3",
+        "4-6 @xitoytili_luoluodafang.mp3",
+        "4-7 @xitoytili_luoluodafang.mp3",
+        "4-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "5": [
+        "5-1 @xitoytili_luoluodafang.mp3",
+        "5-2 @xitoytili_luoluodafang.mp3",
+        "5-3.mp3",
+        "5-4 @xitoytili_luoluodafang.mp3",
+        "5-5 @xitoytili_luoluodafang.mp3",
+        "5-6 @xitoytili_luoluodafang.mp3",
+        "5-7.mp3",
+        "5-8.mp3"
+      ],
+      "6": [
+        "6-1.mp3",
+        "6-2.mp3",
+        "6-3.mp3",
+        "6-4.mp3",
+        "6-5.mp3",
+        "6-6.mp3",
+        "6-7.mp3",
+        "6-8.mp3"
+      ],
+      "7": [
+        "7-1.mp3",
+        "7-2 @xitoytili_luoluodafang.mp3",
+        "7-3 @xitoytili_luoluodafang.mp3",
+        "7-4 @xitoytili_luoluodafang.mp3",
+        "7-5 @xitoytili_luoluodafang.mp3",
+        "7-6 @xitoytili_luoluodafang.mp3",
+        "7-7 @xitoytili_luoluodafang.mp3",
+        "7-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "8": [
+        "8-1 @xitoytili_luoluodafang.mp3",
+        "8-2 @xitoytili_luoluodafang.mp3",
+        "8-3 @xitoytili_luoluodafang.mp3",
+        "8-4 @xitoytili_luoluodafang.mp3",
+        "8-5 @xitoytili_luoluodafang.mp3",
+        "8-6 @xitoytili_luoluodafang.mp3",
+        "8-7 @xitoytili_luoluodafang.mp3",
+        "8-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "9": [
+        "9-1 @xitoytili_luoluodafang.mp3",
+        "9-2 @xitoytili_luoluodafang.mp3",
+        "9-3 @xitoytili_luoluodafang.mp3",
+        "9-4 @xitoytili_luoluodafang.mp3",
+        "9-5 @xitoytili_luoluodafang.mp3",
+        "9-6 @xitoytili_luoluodafang.mp3",
+        "9-7 @xitoytili_luoluodafang.mp3",
+        "9-8 @xitoytili_luoluodafang.mp3"
+      ]
+    },
+    "totalLessons": 15,
+    "totalMp3": 120
+  },
+  "3": {
+    "documents": [
+      {
+        "filename": "HSK3 - Tiếng Việt (3.0).pdf",
+        "size": 96266563,
+        "pages": 212,
+        "has_text": 0,
+        "ocr_req": 1
+      },
+      {
+        "filename": "sbt hsk3 - tiếng anh (3.0).pdf",
+        "size": 60483728,
+        "pages": 187,
+        "has_text": 1,
+        "ocr_req": 0
+      }
+    ],
+    "mp3ByLesson": {
+      "1": [
+        "1-1.mp3",
+        "1-2.mp3",
+        "1-3.mp3",
+        "1-4.mp3",
+        "1-5.mp3",
+        "1-6.mp3",
+        "1-7.mp3",
+        "1-8.mp3"
+      ],
+      "10": [
+        "10-1.mp3",
+        "10-2.mp3",
+        "10-3.mp3",
+        "10-4.mp3",
+        "10-5.mp3",
+        "10-6.mp3",
+        "10-7.mp3",
+        "10-8.mp3"
+      ],
+      "11": [
+        "11-1.mp3",
+        "11-2.mp3",
+        "11-3.mp3",
+        "11-4.mp3",
+        "11-5.mp3",
+        "11-6.mp3",
+        "11-7.mp3",
+        "11-8.mp3"
+      ],
+      "12": [
+        "12-1.mp3",
+        "12-2.mp3",
+        "12-3.mp3",
+        "12-4.mp3",
+        "12-5.mp3",
+        "12-6.mp3",
+        "12-7.mp3",
+        "12-8.mp3"
+      ],
+      "13": [
+        "13-1.mp3",
+        "13-2.mp3",
+        "13-3.mp3",
+        "13-4.mp3",
+        "13-5.mp3",
+        "13-6.mp3",
+        "13-7.mp3",
+        "13-8.mp3"
+      ],
+      "14": [
+        "14-1.mp3",
+        "14-2.mp3",
+        "14-3.mp3",
+        "14-4.mp3",
+        "14-5.mp3",
+        "14-6.mp3",
+        "14-7.mp3",
+        "14-8.mp3"
+      ],
+      "15": [
+        "15-1.mp3",
+        "15-2.mp3",
+        "15-3.mp3",
+        "15-4.mp3",
+        "15-5.mp3",
+        "15-6.mp3",
+        "15-7.mp3",
+        "15-8.mp3"
+      ],
+      "16": [
+        "16-1.mp3",
+        "16-2.mp3",
+        "16-3.mp3",
+        "16-4.mp3",
+        "16-5.mp3",
+        "16-6.mp3",
+        "16-7.mp3",
+        "16-8.mp3"
+      ],
+      "17": [
+        "17-1 @xitoytili_luoluodafang.mp3",
+        "17-2 @xitoytili_luoluodafang.mp3",
+        "17-3 @xitoytili_luoluodafang.mp3",
+        "17-4 @xitoytili_luoluodafang.mp3",
+        "17-5 @xitoytili_luoluodafang.mp3",
+        "17-6 @xitoytili_luoluodafang.mp3",
+        "17-7 @xitoytili_luoluodafang.mp3",
+        "17-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "18": [
+        "18-1 @xitoytili_luoluodafang.mp3",
+        "18-2 @xitoytili_luoluodafang.mp3",
+        "18-3 @xitoytili_luoluodafang.mp3",
+        "18-4 @xitoytili_luoluodafang.mp3",
+        "18-5 @xitoytili_luoluodafang.mp3",
+        "18-6 @xitoytili_luoluodafang.mp3",
+        "18-7 @xitoytili_luoluodafang.mp3",
+        "18-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "2": [
+        "2-1.mp3",
+        "2-2.mp3",
+        "2-3.mp3",
+        "2-4 @xitoytili_luoluodafang.mp3",
+        "2-5 @xitoytili_luoluodafang.mp3",
+        "2-6 @xitoytili_luoluodafang.mp3",
+        "2-7 @xitoytili_luoluodafang.mp3",
+        "2-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "3": [
+        "3-1 @xitoytili_luoluodafang.mp3",
+        "3-2 @xitoytili_luoluodafang.mp3",
+        "3-3 @xitoytili_luoluodafang.mp3",
+        "3-4 @xitoytili_luoluodafang.mp3",
+        "3-5 @xitoytili_luoluodafang.mp3",
+        "3-6 @xitoytili_luoluodafang.mp3",
+        "3-7 @xitoytili_luoluodafang.mp3",
+        "3-8 @xitoytili_luoluodafang.mp3"
+      ],
+      "4": [
+        "4-1 @xitoytili_luoluodafang.mp3",
+        "4-2 @xitoytili_luoluodafang.mp3",
+        "4-3 @xitoytili_luoluodafang.mp3",
+        "4-4.mp3",
+        "4-5.mp3",
+        "4-6.mp3",
+        "4-7.mp3",
+        "4-8.mp3"
+      ],
+      "5": [
+        "5-1.mp3",
+        "5-2.mp3",
+        "5-3.mp3",
+        "5-4.mp3",
+        "5-5.mp3",
+        "5-6.mp3",
+        "5-7.mp3",
+        "5-8.mp3"
+      ],
+      "6": [
+        "6-1.mp3",
+        "6-2.mp3",
+        "6-3.mp3",
+        "6-4.mp3",
+        "6-5.mp3",
+        "6-6.mp3",
+        "6-7.mp3",
+        "6-8.mp3"
+      ],
+      "7": [
+        "7-1.mp3",
+        "7-2.mp3",
+        "7-3.mp3",
+        "7-4.mp3",
+        "7-5.mp3",
+        "7-6.mp3",
+        "7-7.mp3",
+        "7-8.mp3"
+      ],
+      "8": [
+        "8-1.mp3",
+        "8-2.mp3",
+        "8-3.mp3",
+        "8-4.mp3",
+        "8-5.mp3",
+        "8-6.mp3",
+        "8-7.mp3",
+        "8-8.mp3"
+      ],
+      "9": [
+        "9-1.mp3",
+        "9-2.mp3",
+        "9-3.mp3",
+        "9-4.mp3",
+        "9-5.mp3",
+        "9-6.mp3",
+        "9-7.mp3",
+        "9-8.mp3"
+      ]
+    },
+    "totalLessons": 18,
+    "totalMp3": 144
+  },
+  "4": {
+    "documents": [
+      {
+        "filename": "HSK4 chưa có Tiếng Việt.pdf",
+        "size": 89498459,
+        "pages": 137,
+        "has_text": 0,
+        "ocr_req": 1
+      }
+    ],
+    "mp3ByLesson": {
+      "1": [
+        "1-1.mp3",
+        "1-2.mp3",
+        "1-3.mp3",
+        "1-4.mp3",
+        "1-5.mp3",
+        "1-6.mp3",
+        "1-7.mp3",
+        "1-8.mp3"
+      ],
+      "10": [
+        "10-1.mp3",
+        "10-3.mp3",
+        "10-4.mp3",
+        "10-5.mp3",
+        "10-6.mp3",
+        "10-7.mp3",
+        "10-8.mp3",
+        "10--2.mp3"
+      ],
+      "2": [
+        "2-2.mp3",
+        "2-3.mp3",
+        "2-4.mp3",
+        "2--1.mp3",
+        "2--6.mp3"
+      ],
+      "3": [
+        "3-1.mp3",
+        "3-2.mp3",
+        "3-3.mp3",
+        "3-4.mp3",
+        "3-5.mp3",
+        "3-6.mp3",
+        "3-7.mp3",
+        "3-8.mp3"
+      ],
+      "4": [
+        "4-1.mp3",
+        "4-2.mp3",
+        "4-3.mp3",
+        "4-4.mp3",
+        "4-5.mp3",
+        "4-6.mp3",
+        "4-7.mp3",
+        "4-8.mp3"
+      ],
+      "5": [
+        "5-1.mp3",
+        "5-2.mp3",
+        "5-3.mp3",
+        "5-4.mp3",
+        "5-5.mp3",
+        "5-6.mp3",
+        "5-7.mp3",
+        "5-8.mp3"
+      ],
+      "6": [
+        "6-1.mp3",
+        "6-2.mp3",
+        "6-3.mp3",
+        "6-4.mp3",
+        "6-5.mp3",
+        "6-6.mp3",
+        "6-7.mp3",
+        "6-8.mp3"
+      ],
+      "7": [
+        "7-1.mp3",
+        "7-2.mp3",
+        "7-3.mp3",
+        "7-4.mp3",
+        "7-5.mp3",
+        "7-6.mp3",
+        "7-7.mp3",
+        "7-8.mp3"
+      ],
+      "8": [
+        "8-1.mp3",
+        "8-2.mp3",
+        "8-3.mp3",
+        "8-4.mp3",
+        "8-5.mp3",
+        "8-6.mp3",
+        "8-7.mp3",
+        "8-8.mp3"
+      ],
+      "9": [
+        "9-1.mp3",
+        "9-2.mp3",
+        "9-3.mp3",
+        "9-4.mp3",
+        "9-5.mp3",
+        "9-6.mp3",
+        "9-7.mp3",
+        "9-8.mp3"
+      ]
+    },
+    "totalLessons": 10,
+    "totalMp3": 77
+  }
+}
